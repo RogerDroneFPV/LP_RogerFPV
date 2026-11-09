@@ -32,9 +32,34 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
   }, [dirty]);
 
   const replaceVideo = (i: number, src: string, poster?: string) =>
-    setContent((c) => ({ ...c, portfolio: c.portfolio.map((p, j) => (j === i ? { ...p, src, poster, preview: undefined, mobile: undefined } : p)) }));
-  const replacePhoto = (i: number, src: string) =>
-    setContent((c) => ({ ...c, gallery: c.gallery.map((g, j) => (j === i ? { ...g, src } : g)) }));
+    setContent((c) => ({
+      ...c,
+      portfolio: c.portfolio.map((p, j) =>
+        j === i
+          ? { ...p, src, poster, preview: undefined, mobile: undefined }
+          : p,
+      ),
+    }));
+  const replacePhoto = (i: number, src: string) => {
+    setContent((c) => ({
+      ...c,
+      gallery: c.gallery.map((g, j) =>
+        j === i ? { ...g, src, wide: undefined } : g,
+      ),
+    }));
+    // foto deitada ganha card mais largo no site
+    const img = new Image();
+    img.onload = () => {
+      const wide = img.naturalWidth > img.naturalHeight || undefined;
+      setContent((c) => ({
+        ...c,
+        gallery: c.gallery.map((g, j) =>
+          j === i && g.src === src ? { ...g, wide } : g,
+        ),
+      }));
+    };
+    img.src = src;
+  };
 
   function save() {
     startSaving(async () => {
@@ -49,7 +74,11 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
   }
 
   async function exit() {
-    if (dirty && !window.confirm("Você tem alterações não salvas. Sair mesmo assim?")) return;
+    if (
+      dirty &&
+      !window.confirm("Você tem alterações não salvas. Sair mesmo assim?")
+    )
+      return;
     await logout();
     router.refresh();
   }
@@ -62,11 +91,22 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-white.png" alt="Roger FPV" className="h-7 w-auto" />
-            <span className="hidden text-sm text-ink-muted sm:inline">Painel</span>
+            <img
+              src="/brand/logo-white.png"
+              alt="Roger FPV"
+              className="h-7 w-auto"
+            />
+            <span className="hidden text-sm text-ink-muted sm:inline">
+              Painel
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" nativeButton={false} render={<a href="/" target="_blank" rel="noopener" />}>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<a href="/" target="_blank" rel="noopener" />}
+            >
               <ExternalLink /> Ver site
             </Button>
             <Button variant="ghost" size="sm" onClick={exit}>
@@ -79,12 +119,16 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
       <main className="mx-auto max-w-6xl px-4 pt-8">
         <h1 className="text-2xl font-bold">Olá, Roger 👋</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Clique em <strong className="text-ink">Trocar</strong> no vídeo ou foto que quer substituir, envie o arquivo novo e
-          depois clique em <strong className="text-ink">Salvar e publicar</strong>.
+          Clique em <strong className="text-ink">Trocar</strong> no vídeo ou
+          foto que quer substituir, envie o arquivo novo e depois clique em{" "}
+          <strong className="text-ink">Salvar e publicar</strong>.
         </p>
 
         <Tabs defaultValue="portfolio" className="mt-8">
-          <TabsList variant="line" className="mb-8 w-full justify-start gap-2 border-b border-line pb-px">
+          <TabsList
+            variant="line"
+            className="mb-8 w-full justify-start gap-2 border-b border-line pb-px"
+          >
             <TabsTrigger value="portfolio" className="flex-none px-4">
               Vídeos do portfólio
             </TabsTrigger>
@@ -95,11 +139,15 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
 
           <TabsContent value="portfolio">
             <p className="mb-6 max-w-2xl text-sm text-ink-muted">
-              Esses vídeos aparecem no portfólio e também se alternam no topo do site. Passe o mouse para ver cada um.
+              Esses vídeos aparecem no portfólio e também se alternam no topo do
+              site. Passe o mouse para ver cada um.
             </p>
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {content.portfolio.map((v, i) => (
-                <div key={v.id} className="rounded-xl border border-line bg-surface p-3">
+                <div
+                  key={v.id}
+                  className="rounded-xl border border-line bg-surface p-3"
+                >
                   <MediaSlot
                     type="video"
                     aspect="aspect-[4/3]"
@@ -115,10 +163,19 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
           </TabsContent>
 
           <TabsContent value="galeria">
-            <p className="mb-6 max-w-2xl text-sm text-ink-muted">Fotos da rolagem horizontal da galeria.</p>
+            <p className="mb-6 max-w-2xl text-sm text-ink-muted">
+              Fotos da rolagem horizontal da galeria.
+            </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {content.gallery.map((p, i) => (
-                <MediaSlot key={p.id} type="image" compact aspect="aspect-[3/4]" src={p.src} onChange={(m) => replacePhoto(i, m.src)} />
+                <MediaSlot
+                  key={p.id}
+                  type="image"
+                  compact
+                  aspect="aspect-[3/4]"
+                  src={p.src}
+                  onChange={(m) => replacePhoto(i, m.src)}
+                />
               ))}
             </div>
           </TabsContent>
@@ -130,22 +187,35 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
           <div className="space-y-2 text-ink-soft">
             <p className="font-semibold text-ink">Formatos aceitos</p>
             <p>
-              <strong className="text-ink">Fotos:</strong> somente <strong className="text-ink">.webp</strong>, até {MAX_MB.fotos} MB.{" "}
-              <strong className="text-ink">Vídeos:</strong> somente <strong className="text-ink">.mp4</strong> (ou .webm), até{" "}
+              <strong className="text-ink">Fotos:</strong> somente{" "}
+              <strong className="text-ink">.webp</strong>, até {MAX_MB.fotos}{" "}
+              MB. <strong className="text-ink">Vídeos:</strong> somente{" "}
+              <strong className="text-ink">.mp4</strong> (ou .webm), até{" "}
               {MAX_MB.videos} MB, de preferência em 1080p.
             </p>
             <p>
-              <strong className="text-ink">Por quê?</strong> Esses formatos deixam os arquivos bem menores sem perder qualidade
-              visível. Assim o site continua leve, abre rápido e não pesa em nenhum celular, nem no plano de dados de quem
-              visita.
+              <strong className="text-ink">Por quê?</strong> Esses formatos
+              deixam os arquivos bem menores sem perder qualidade visível. Assim
+              o site continua leve, abre rápido e não pesa em nenhum celular,
+              nem no plano de dados de quem visita.
             </p>
             <p>
               Sua foto ou vídeo está em outro formato? Converta grátis:{" "}
-              <a href={CONVERTERS.foto.url} target="_blank" rel="noopener" className="font-medium text-acid underline-offset-4 hover:underline">
+              <a
+                href={CONVERTERS.foto.url}
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-acid underline-offset-4 hover:underline"
+              >
                 {CONVERTERS.foto.name}
               </a>{" "}
               para fotos (escolha WebP) e{" "}
-              <a href={CONVERTERS.video.url} target="_blank" rel="noopener" className="font-medium text-acid underline-offset-4 hover:underline">
+              <a
+                href={CONVERTERS.video.url}
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-acid underline-offset-4 hover:underline"
+              >
                 {CONVERTERS.video.name}
               </a>{" "}
               para vídeos (escolha MP4).
@@ -164,7 +234,11 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
             Alterações ainda não publicadas
           </p>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setContent(JSON.parse(savedJson))} disabled={saving}>
+            <Button
+              variant="ghost"
+              onClick={() => setContent(JSON.parse(savedJson))}
+              disabled={saving}
+            >
               Desfazer
             </Button>
             <Button onClick={save} disabled={saving} className="font-semibold">

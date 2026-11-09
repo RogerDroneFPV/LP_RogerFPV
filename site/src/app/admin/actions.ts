@@ -64,7 +64,7 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
     }),
     gallery: current.gallery.map((g) => {
       const n = sentPhotos.get(g.id);
-      return n && n.src !== g.src ? { ...g, src: n.src } : g;
+      return n && n.src !== g.src ? { ...g, src: n.src, wide: n.wide } : g;
     }),
   };
   try {

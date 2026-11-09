@@ -43,7 +43,7 @@ export function sanitizeContent(input: unknown): SiteContent | null {
       mobile: optUrl(p.mobile),
       poster: optUrl(p.poster),
     })),
-    gallery: arr(c.gallery, 40).map((p, i) => ({ id: id(p.id, i), src: url(p.src), alt: str(p.alt, 160) })),
+    gallery: arr(c.gallery, 40).map((p, i) => ({ id: id(p.id, i), src: url(p.src), alt: str(p.alt, 160), wide: p.wide === true || undefined })),
     testimonials: arr(c.testimonials, 20).map((t, i) => ({
       id: id(t.id, i),
       name: str(t.name, 80),

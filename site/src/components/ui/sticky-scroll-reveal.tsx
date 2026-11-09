@@ -7,7 +7,14 @@
  * - lista à esquerda acende o item ativo e expande a descrição; clicar num item rola até ele.
  */
 import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { getLenis } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
@@ -32,10 +39,15 @@ export function StickyScroll({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
-    setActive(Math.min(items.length - 1, Math.max(0, Math.floor(p * items.length))));
+    setActive(
+      Math.min(items.length - 1, Math.max(0, Math.floor(p * items.length))),
+    );
   });
 
   const current = items[active];
@@ -53,7 +65,11 @@ export function StickyScroll({
   };
 
   return (
-    <div ref={ref} className={cn("relative", className)} style={{ height: `${items.length * stepVh + 100}svh` }}>
+    <div
+      ref={ref}
+      className={cn("relative", className)}
+      style={{ height: `${items.length * stepVh + 100}svh` }}
+    >
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div className="container-x grid h-full w-full grid-rows-[auto_1fr] gap-6 pt-24 pb-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-12 lg:pt-28 lg:pb-10">
           {/* lista */}
@@ -63,20 +79,30 @@ export function StickyScroll({
               {items.map((item, i) => {
                 const on = i === active;
                 return (
-                  <li key={item.title} className="border-b border-line first:border-t">
+                  <li
+                    key={item.title}
+                    className="border-b border-line first:border-t"
+                  >
                     <button
                       type="button"
                       onClick={() => goTo(i)}
                       aria-current={on}
                       className="group flex w-full items-baseline gap-5 py-3 text-left"
                     >
-                      <span className={cn("w-6 text-sm tabular-nums transition-colors duration-500", on ? "text-acid" : "text-ink-faint")}>
+                      <span
+                        className={cn(
+                          "w-6 text-sm tabular-nums transition-colors duration-500",
+                          on ? "text-acid" : "text-ink-faint",
+                        )}
+                      >
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span
                         className={cn(
                           "text-[clamp(1.25rem,1.9vw,2rem)] font-bold tracking-tight transition-colors duration-500",
-                          on ? "text-ink" : "text-ink-faint group-hover:text-ink-soft",
+                          on
+                            ? "text-ink"
+                            : "text-ink-faint group-hover:text-ink-soft",
                         )}
                       >
                         {item.title}
@@ -89,10 +115,15 @@ export function StickyScroll({
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{
+                            duration: 0.45,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
                           className="overflow-hidden pl-11 text-ink-muted"
                         >
-                          <span className="block max-w-md pb-4">{item.description}</span>
+                          <span className="block max-w-md pb-4">
+                            {item.description}
+                          </span>
                         </motion.p>
                       )}
                     </AnimatePresence>
@@ -129,14 +160,21 @@ export function StickyScroll({
 
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-6 md:inset-x-7 md:bottom-7">
               <div className="lg:hidden">
-                <p className="text-2xl font-bold tracking-tight">{current.title}</p>
-                <p className="mt-2 max-w-md text-sm text-ink-soft">{current.description}</p>
+                <p className="text-2xl font-bold tracking-tight">
+                  {current.title}
+                </p>
+                <p className="mt-2 max-w-md text-sm text-ink-soft">
+                  {current.description}
+                </p>
               </div>
               <p className="ml-auto shrink-0 text-sm font-medium tabular-nums text-ink-soft">
-                <span className="text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(items.length).padStart(2, "0")}
+                <span className="text-ink">
+                  {String(active + 1).padStart(2, "0")}
+                </span>{" "}
+                / {String(items.length).padStart(2, "0")}
               </p>
             </div>
-            {/* progresso em segmentos */}
+            {/* progresso em segmentos: o atual enche com a rolagem e, ao chegar em 100%, entra a próxima imagem */}
             <div className="absolute inset-x-5 top-3 flex gap-1.5 md:inset-x-7 md:top-5">
               {items.map((item, i) => (
                 <button
@@ -146,11 +184,11 @@ export function StickyScroll({
                   aria-label={item.title}
                   className="flex-1 py-2"
                 >
-                  <span className="block h-0.5 overflow-hidden rounded-full bg-white/20">
-                    <span
-                      className={cn("block h-full bg-acid transition-transform duration-700 ease-out", i <= active ? "translate-x-0" : "-translate-x-full")}
-                    />
-                  </span>
+                  <Segment
+                    progress={scrollYProgress}
+                    index={i}
+                    count={items.length}
+                  />
                 </button>
               ))}
             </div>
@@ -158,5 +196,28 @@ export function StickyScroll({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Um segmento da barra: vai de 0 a 100% enquanto a pessoa rola pelo trecho do item. */
+function Segment({
+  progress,
+  index,
+  count,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+  count: number;
+}) {
+  const fill = useTransform(progress, (p) =>
+    Math.min(1, Math.max(0, p * count - index)),
+  );
+  return (
+    <span className="block h-1 overflow-hidden rounded-full bg-white/25">
+      <motion.span
+        className="block h-full origin-left bg-acid shadow-[0_0_8px_var(--acid)]"
+        style={{ scaleX: fill }}
+      />
+    </span>
   );
 }

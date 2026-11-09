@@ -76,11 +76,11 @@ export function Gallery({ photos }: { photos: Photo[] }) {
           ref={track}
           className="flex w-max gap-4 pr-5 pl-[var(--gx,1.25rem)] will-change-transform md:gap-5 motion-reduce:w-full motion-reduce:overflow-x-auto"
         >
-          {photos.map((p, i) => (
+          {photos.map((p) => (
             <figure
               key={p.id}
               className="group relative h-[52svh] shrink-0 overflow-hidden rounded-sm bg-surface-2 md:h-[62svh]"
-              style={{ aspectRatio: i % 3 === 1 ? "4 / 5" : "3 / 4" }}
+              style={{ aspectRatio: p.wide ? "3 / 2" : "3 / 4" }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

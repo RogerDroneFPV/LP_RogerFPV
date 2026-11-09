@@ -47,7 +47,7 @@ export function About({ photo }: { photo: string }) {
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               unoptimized={!photo.startsWith("/media/")}
-              className="object-cover object-[50%_30%]"
+              className="object-cover object-[50%_25%]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-canvas/70 via-transparent to-transparent" />
             <figcaption className="absolute inset-x-5 bottom-5 flex items-end justify-between text-sm">
