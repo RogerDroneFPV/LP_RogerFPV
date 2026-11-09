@@ -108,7 +108,7 @@ export const defaultContent: SiteContent = {
     { id: "f1", src: "/media/fotos/roger-retrato.webp", alt: "Roger Santos sorrindo com a mochila de equipamentos", wide: true },
     { id: "f2", src: "/media/fotos/roger-cinelog-mao.webp", alt: "Roger segurando o Cinelog 2.5 e o rádio" },
     { id: "f3", src: "/media/fotos/volador-35.webp", alt: "Drone FPV Volador 3.5", wide: true },
-    { id: "f4", src: "/media/fotos/roger-pilotando-arvore.webp", alt: "Roger pilotando com óculos FPV no parque" },
+    { id: "f4", src: "/media/fotos/roger-mochila.webp", alt: "Roger de costas com a mochila de drones" },
     { id: "f5", src: "/media/fotos/roger-cinewhoop-voo.webp", alt: "Roger pilotando um cinewhoop em voo baixo", wide: true },
     { id: "f6", src: "/media/fotos/radiomaster-detalhe.webp", alt: "Detalhe do rádio Radiomaster" },
     { id: "f7", src: "/media/fotos/cinelog-25.webp", alt: "Cinewhoop Cinelog 2.5", wide: true },
