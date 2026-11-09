@@ -103,123 +103,16 @@ export const defaultContent: SiteContent = {
     },
     { id: "paisagem", title: "Mirante", category: "Turismo", ...v("paisagem") },
   ],
-  // fotos profissionais primeiro; as antigas que mostram cenas diferentes ficam no fim
+  // no máximo 8 fotos, alternando Roger em ação e equipamentos
   gallery: [
-    {
-      id: "f1",
-      src: "/media/fotos/roger-retrato.webp",
-      alt: "Roger Santos sorrindo com a mochila de equipamentos",
-      wide: true,
-    },
-    {
-      id: "f2",
-      src: "/media/fotos/roger-cinelog-mao.webp",
-      alt: "Roger segurando o Cinelog 2.5 e o rádio",
-    },
-    {
-      id: "f3",
-      src: "/media/fotos/volador-35.webp",
-      alt: "Drone FPV Volador 3.5",
-      wide: true,
-    },
-    {
-      id: "f4",
-      src: "/media/fotos/roger-pilotando-lago.webp",
-      alt: "Roger pilotando com óculos FPV e o drone em voo ao fundo",
-      wide: true,
-    },
-    {
-      id: "f5",
-      src: "/media/fotos/radiomaster-detalhe.webp",
-      alt: "Detalhe do rádio Radiomaster",
-    },
-    {
-      id: "f6",
-      src: "/media/fotos/roger-ponte.webp",
-      alt: "Roger pilotando sobre a ponte",
-      wide: true,
-    },
-    {
-      id: "f7",
-      src: "/media/fotos/cinelog-25.webp",
-      alt: "Cinewhoop Cinelog 2.5",
-      wide: true,
-    },
-    {
-      id: "f8",
-      src: "/media/fotos/roger-mochila.webp",
-      alt: "Roger de costas com a mochila de drones",
-    },
-    {
-      id: "f9",
-      src: "/media/fotos/roger-pilotando-arvore.webp",
-      alt: "Roger pilotando com óculos FPV no parque",
-    },
-    {
-      id: "f10",
-      src: "/media/fotos/oculos-dji-goggles-2.webp",
-      alt: "Óculos DJI Goggles 2",
-      wide: true,
-    },
-    {
-      id: "f11",
-      src: "/media/fotos/roger-cinewhoop-voo.webp",
-      alt: "Roger pilotando um cinewhoop em voo baixo",
-      wide: true,
-    },
-    {
-      id: "f12",
-      src: "/media/fotos/velociraptor-30.webp",
-      alt: "Drone FPV Velociraptor 3.0 com câmera de ação",
-      wide: true,
-    },
-    {
-      id: "f13",
-      src: "/media/fotos/radio-maos.webp",
-      alt: "Mãos no rádio durante o voo",
-    },
-    {
-      id: "f14",
-      src: "/media/fotos/oculos-adesivo.webp",
-      alt: "Óculos FPV com o adesivo Roger FPV",
-    },
-    {
-      id: "f15",
-      src: "/media/fotos/roger-deck.webp",
-      alt: "Roger com o drone e o rádio no deck",
-    },
-    {
-      id: "f16",
-      src: "/media/fotos/flylens-85.webp",
-      alt: "Micro drone FlyLens 85",
-      wide: true,
-    },
-    {
-      id: "f17",
-      src: "/media/fotos/radiomaster-gx12.webp",
-      alt: "Rádio Radiomaster GX12",
-      wide: true,
-    },
-    {
-      id: "f18",
-      src: "/media/fotos/radio-ponte.webp",
-      alt: "Rádio em mãos sobre a ponte",
-    },
-    {
-      id: "g1",
-      src: "/media/fotos/roger-cachoeira.webp",
-      alt: "Roger pilotando em frente a uma cachoeira",
-    },
-    {
-      id: "g6",
-      src: "/media/fotos/workshop.webp",
-      alt: "Cinewhoop em voo indoor durante evento",
-    },
-    {
-      id: "g4",
-      src: "/media/fotos/drone-ceu.webp",
-      alt: "Drone FPV em voo contra o céu",
-    },
+    { id: "f1", src: "/media/fotos/roger-retrato.webp", alt: "Roger Santos sorrindo com a mochila de equipamentos", wide: true },
+    { id: "f2", src: "/media/fotos/roger-cinelog-mao.webp", alt: "Roger segurando o Cinelog 2.5 e o rádio" },
+    { id: "f3", src: "/media/fotos/volador-35.webp", alt: "Drone FPV Volador 3.5", wide: true },
+    { id: "f4", src: "/media/fotos/roger-pilotando-arvore.webp", alt: "Roger pilotando com óculos FPV no parque" },
+    { id: "f5", src: "/media/fotos/roger-cinewhoop-voo.webp", alt: "Roger pilotando um cinewhoop em voo baixo", wide: true },
+    { id: "f6", src: "/media/fotos/radiomaster-detalhe.webp", alt: "Detalhe do rádio Radiomaster" },
+    { id: "f7", src: "/media/fotos/cinelog-25.webp", alt: "Cinewhoop Cinelog 2.5", wide: true },
+    { id: "f8", src: "/media/fotos/roger-ponte.webp", alt: "Roger pilotando sobre a ponte", wide: true },
   ],
 
   // Depoimentos chegam depois (o Roger vai mandar pelo Drive) — cadastrar pelo painel.

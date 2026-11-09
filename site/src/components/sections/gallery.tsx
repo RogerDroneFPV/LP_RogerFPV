@@ -90,9 +90,6 @@ export function Gallery({ photos }: { photos: Photo[] }) {
                 className="gallery-img absolute inset-y-0 -left-[15%] h-full w-[130%] max-w-none object-cover transition-[filter] duration-700 group-hover:brightness-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <figcaption className="absolute inset-x-4 bottom-4 translate-y-2 text-sm text-ink-soft opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                {p.alt}
-              </figcaption>
             </figure>
           ))}
           <div className="flex h-[52svh] w-[40vw] shrink-0 items-center justify-center md:h-[62svh] md:w-[24vw]">
