@@ -1,0 +1,11 @@
+{
+  "name": "roger-fpv-landing",
+  "private": true,
+  "description": "Atalhos: o site fica na pasta site/. Estes comandos funcionam daqui da pasta de cima.",
+  "scripts": {
+    "postinstall": "npm --prefix site install",
+    "dev": "npm --prefix site run dev",
+    "build": "npm --prefix site run build",
+    "start": "npm --prefix site run start"
+  }
+}

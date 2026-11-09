@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { markReady, preload } from "@/lib/preload";
+
+/**
+ * Tela de carregamento: a logo vai se formando da esquerda para a direita e o contador sobe de 0 a 100%.
+ * O drone 3D (DroneFlight) desenha por cima desta tela e voa conforme `preload.progress`.
+ *
+ * O número acompanha o carregamento de verdade (fonte, primeiro vídeo do topo, drone 3D e a página),
+ * nunca anda mais rápido que MIN_MS (para a animação dar tempo de aparecer) e, se algo travar,
+ * completa sozinho em MAX_MS.
+ */
+const MIN_MS = 3400;
+const MIN_MS_REPEAT = 1100; // segunda visita na mesma sessão: arquivos já estão em cache
+const MAX_MS = 9000;
+const HOLD_MS = 1250; // em 100% o drone atravessa a tela (FLY_MS no drone-flight) e só então o site abre
+
+export function Preloader() {
+  const [gone, setGone] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
+  const reveal = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
+
+    let repeat = false;
+    try {
+      repeat = sessionStorage.getItem("rfpv-loaded") === "1";
+    } catch {}
+    const minMs = repeat ? MIN_MS_REPEAT : MIN_MS;
+
+    let fontsOk = false;
+    let pageOk = document.readyState === "complete";
+    document.fonts?.ready.then(() => (fontsOk = true));
+    const onLoad = () => (pageOk = true);
+    window.addEventListener("load", onLoad);
+
+    const videoProgress = () => {
+      const v = document.querySelector<HTMLVideoElement>("#hero video[src]");
+      if (!v) return 0;
+      if (v.readyState >= 3) return 1;
+      return v.readyState >= 2 ? 0.6 : v.readyState >= 1 ? 0.25 : 0;
+    };
+
+    const start = performance.now();
+    let shown = 0;
+    let raf = 0;
+    let finishing = false;
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const elapsed = performance.now() - start;
+      const sum = (fontsOk ? 0.1 : 0) + videoProgress() * 0.45 + (preload.droneReady ? 0.3 : 0) + (pageOk ? 0.15 : 0);
+      // até o drone carregar o número para em 30%, para ele aparecer logo no começo do voo
+      const real = elapsed > MAX_MS ? 1 : preload.droneReady ? sum : Math.min(sum, 0.3);
+      const cap = Math.min(1, elapsed / minMs);
+      // só sobe: o vídeo pode oscilar entre "pronto" e "carregando" e o número não pode voltar
+      shown = Math.max(shown, shown + (Math.min(real, cap) - shown) * 0.1);
+      if (Math.min(real, cap) >= 1 && shown > 0.975) shown = 1;
+
+      preload.progress = shown;
+      const pct = Math.round(shown * 100);
+      if (counter.current) counter.current.textContent = String(pct);
+      if (reveal.current) reveal.current.style.clipPath = `inset(0 ${100 - shown * 100}% 0 0)`;
+      if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
+
+      if (shown === 1 && !finishing) {
+        finishing = true;
+        preload.fullAt = performance.now();
+        setTimeout(() => {
+          markReady();
+          try {
+            sessionStorage.setItem("rfpv-loaded", "1");
+          } catch {}
+          root.current?.classList.add("opacity-0");
+          html.style.overflow = "";
+          setTimeout(() => setGone(true), 900);
+        }, HOLD_MS);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", onLoad);
+      html.style.overflow = "";
+    };
+  }, []);
+
+  if (gone) return null;
+
+  return (
+    <div
+      ref={root}
+      id="preloader"
+      role="status"
+      aria-live="polite"
+      aria-label="Carregando o site"
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-canvas transition-opacity duration-700 ease-out"
+    >
+      <noscript>
+        <style>{"#preloader{display:none}"}</style>
+      </noscript>
+      <div aria-hidden className="hud-corners pointer-events-none absolute inset-4 opacity-50 [--s:22px] md:inset-8" />
+      <div aria-hidden className="absolute top-1/2 left-1/2 size-[min(80vw,36rem)] -translate-1/2 rounded-full bg-acid/10 blur-3xl" />
+
+      {/* logo se formando: um contorno apagado embaixo e a logo real revelada pelo progresso */}
+      <div className="relative w-[min(62vw,22rem)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-white.webp" alt="" width={800} height={202} className="w-full opacity-[0.08]" />
+        <div ref={reveal} className="absolute inset-0" style={{ clipPath: "inset(0 100% 0 0)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-white.webp" alt="Roger FPV" width={800} height={202} className="w-full drop-shadow-[0_0_18px_rgb(198_255_31/0.35)]" />
+        </div>
+      </div>
+
+      {/* contador */}
+      <div className="absolute inset-x-4 bottom-8 flex items-end justify-between gap-6 md:inset-x-8 md:bottom-12">
+        <span className="hud text-ink-muted">Preparando o voo</span>
+        <p className="font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.8] font-black tabular-nums">
+          <span ref={counter}>0</span>
+          <span className="text-acid">%</span>
+        </p>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+        <div ref={bar} className="h-full origin-left scale-x-0 bg-acid shadow-[0_0_12px_var(--acid)]" />
+      </div>
+    </div>
+  );
+}

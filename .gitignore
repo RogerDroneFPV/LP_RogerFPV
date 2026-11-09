@@ -1,0 +1,18 @@
+# arquivos brutos e entregas (não vão pro repositório)
+/assets/
+/aprovacao/
+
+# configuração local com chaves
+.mcp.json
+
+# dependências e build
+node_modules/
+.next/
+/site/site/
+
+# senhas e segredos
+.env*
+!.env.example
+
+# uploads do painel
+/site/storage/
