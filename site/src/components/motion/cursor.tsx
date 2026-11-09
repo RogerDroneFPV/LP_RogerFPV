@@ -64,14 +64,14 @@ export function Cursor() {
       <div
         ref={ring}
         aria-hidden
-        className="hud-corners pointer-events-none fixed top-0 left-0 z-[70] flex size-[34px] items-center justify-center rounded-[2px] mix-blend-difference [--s:8px]"
+        className="hud-corners pointer-events-none fixed top-0 left-0 z-[70] hidden size-[34px] [@media(hover:hover)_and_(pointer:fine)]:flex items-center justify-center rounded-[2px] mix-blend-difference [--s:8px]"
       >
         <span ref={label} className="hud text-[10px] font-bold text-black opacity-0" />
       </div>
       <div
         ref={dot}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[70] size-1 rounded-full bg-acid"
+        className="pointer-events-none fixed top-0 left-0 z-[70] hidden size-1 rounded-full bg-acid [@media(hover:hover)_and_(pointer:fine)]:block"
       />
     </>
   );
