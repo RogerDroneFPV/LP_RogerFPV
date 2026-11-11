@@ -212,3 +212,47 @@ html.lenis, html.lenis body { height: auto; }
   .grain { animation: none; }
   .animate-marquee { animation-duration: 120s; }
 }
+
+/* Pré-loading: a tipografia chega em velocidade pela esquerda e freia; em seguida o rastro passa por baixo dela.
+   As animações só começam quando o Preloader marca .pl-go (imagens já carregadas). */
+.pl-type,
+.pl-trail {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+/* o rastro é revelado por uma máscara com borda suave que corre da esquerda para a direita */
+.pl-trail {
+  -webkit-mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.pl-go .pl-type {
+  animation: pl-type 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pl-go .pl-trail {
+  animation:
+    pl-trail 0.75s cubic-bezier(0.65, 0, 0.2, 1) 0.7s both,
+    pl-glow 1.3s ease-out 0.7s both;
+}
+@keyframes pl-type {
+  0% { opacity: 0; transform: translateX(-38%) skewX(-22deg) scale(0.96); filter: blur(14px); }
+  55% { opacity: 1; filter: blur(0); }
+  78% { transform: translateX(1.5%) skewX(3deg) scale(1); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes pl-trail {
+  0% { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5%); }
+  100% { opacity: 1; -webkit-mask-position: 0% 0; mask-position: 0% 0; transform: none; }
+}
+@keyframes pl-glow {
+  0% { filter: drop-shadow(0 0 0 rgb(198 255 31 / 0)); }
+  45% { filter: drop-shadow(0 0 16px rgb(198 255 31 / 0.9)) brightness(1.25); }
+  100% { filter: drop-shadow(0 0 10px rgb(198 255 31 / 0.25)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-type,
+  .pl-trail { opacity: 1; animation: none !important; -webkit-mask-image: none; mask-image: none; }
+}

@@ -159,7 +159,7 @@ export function StickyScroll({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
 
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-6 md:inset-x-7 md:bottom-7">
-              <div className="lg:hidden">
+              <div className="pr-16 lg:hidden">
                 <p className="text-2xl font-bold tracking-tight">
                   {current.title}
                 </p>
@@ -167,7 +167,7 @@ export function StickyScroll({
                   {current.description}
                 </p>
               </div>
-              <p className="ml-auto shrink-0 text-sm font-medium tabular-nums text-ink-soft">
+              <p className="ml-auto hidden shrink-0 text-sm font-medium tabular-nums text-ink-soft lg:block">
                 <span className="text-ink">
                   {String(active + 1).padStart(2, "0")}
                 </span>{" "}
@@ -175,14 +175,14 @@ export function StickyScroll({
               </p>
             </div>
             {/* progresso em segmentos: o atual enche com a rolagem e, ao chegar em 100%, entra a próxima imagem */}
-            <div className="absolute inset-x-5 top-3 flex gap-1.5 md:inset-x-7 md:top-5">
+            <div className="absolute inset-x-5 top-1.5 flex gap-1.5 md:inset-x-7 md:top-3">
               {items.map((item, i) => (
                 <button
                   key={item.title}
                   type="button"
                   onClick={() => goTo(i)}
                   aria-label={item.title}
-                  className="flex-1 py-2"
+                  className="flex-1 py-3.5"
                 >
                   <Segment
                     progress={scrollYProgress}

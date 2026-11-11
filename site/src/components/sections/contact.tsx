@@ -192,25 +192,25 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden pt-20 pb-8">
       <div className="container-x">
-        <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-sm">
+        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-sm lg:max-w-xs xl:max-w-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-white.webp" alt="Roger FPV" width={800} height={202} loading="lazy" className="h-12 w-auto" />
             <p className="mt-6 text-ink-muted">Filmagem aérea com drones FPV e estabilizados. {site.base}.</p>
           </div>
           {/* espaço onde o drone 3D pousa */}
-          <div data-drone-slot="footer" aria-hidden className="h-56 md:h-auto md:min-h-64 md:flex-1 md:self-stretch" />
-          <div className="grid grid-cols-2 gap-10 text-sm sm:gap-20">
+          <div data-drone-slot="footer" aria-hidden className="h-56 lg:h-auto lg:min-h-64 lg:flex-1 lg:self-stretch" />
+          <div className="flex flex-wrap gap-x-12 gap-y-8 text-sm sm:gap-x-20">
             <div>
               <p className="mb-4 text-ink-muted">Contato</p>
-              <ul className="space-y-2 text-ink-soft">
+              <ul className="-my-1.5 text-ink-soft">
                 <li>
-                  <a href={whatsappLink()} target="_blank" rel="noopener" className="hover:text-acid">
+                  <a href={whatsappLink()} target="_blank" rel="noopener" className="inline-block py-2.5 whitespace-nowrap hover:text-acid">
                     {site.whatsappDisplay}
                   </a>
                 </li>
                 <li>
-                  <a href={`mailto:${site.email}`} className="break-all hover:text-acid">
+                  <a href={`mailto:${site.email}`} className="inline-block py-2.5 whitespace-nowrap hover:text-acid">
                     {site.email}
                   </a>
                 </li>
@@ -242,13 +242,35 @@ export function Footer() {
 }
 
 export function FloatingWhatsApp() {
+  // some enquanto o Contato ou o rodapé estão na tela: ali já existem botões de WhatsApp
+  // e ele ficaria por cima do formulário
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const targets = [document.getElementById("contato"), document.querySelector("footer")].filter((el): el is HTMLElement => !!el);
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+        setHidden(seen.size > 0);
+      },
+      { rootMargin: "0px 0px -25% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <a
       href={whatsappLink()}
       target="_blank"
       rel="noopener"
       aria-label="Falar no WhatsApp"
-      className="fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full bg-acid text-black shadow-[0_10px_40px_-10px_var(--acid-glow)] ring-1 ring-black/10 transition-transform hover:scale-110"
+      aria-hidden={hidden}
+      tabIndex={hidden ? -1 : undefined}
+      className={cn(
+        "fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full bg-acid text-black shadow-[0_10px_40px_-10px_var(--acid-glow)] ring-1 ring-black/10 transition-[transform,opacity] duration-300 hover:scale-110",
+        hidden && "pointer-events-none scale-75 opacity-0",
+      )}
     >
       <span className="absolute inset-0 animate-ping rounded-full bg-acid opacity-25" />
       <WhatsAppIcon className="relative size-7" />

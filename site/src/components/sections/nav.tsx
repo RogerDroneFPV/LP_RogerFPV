@@ -64,6 +64,7 @@ export function Nav() {
             href="#hero"
             onClick={(e) => (e.preventDefault(), go("#hero"))}
             aria-label="Roger.FPV, voltar ao início"
+            className="-my-1 flex items-center py-2"
           >
             <Image
               src="/brand/logo-white.png"

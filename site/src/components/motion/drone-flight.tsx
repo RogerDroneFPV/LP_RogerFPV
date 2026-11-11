@@ -38,14 +38,15 @@ function buildPath(): Key[] {
   const hSlot = document.querySelector('[data-drone-slot="hero"]');
   const h = hSlot ? docCenter(hSlot) : { x: mobile ? 0.5 : 0.74, y: vh * 0.5, w: vw * 0.4, h: vh * 0.5 };
   const hy = h.y / vh;
-  const heroSize = mobile ? Math.min(h.w * 0.95, h.h * 1.7) : Math.min(h.w * 0.95, h.h * 1.5, 880);
+  // em telas médias (tablet deitado, notebook pequeno) a coluna é estreita: o drone encolhe para não encostar no título
+  const heroSize = mobile ? Math.min(h.w * 0.95, h.h * 1.7) : Math.min(h.w * (vw < 1280 ? 0.78 : 0.95), h.h * 1.5, 880);
   const big = mobile ? vw * 0.62 : Math.min(vw * 0.3, 540);
 
   if (mobile) {
     at({ at: 0, x: h.x, y: hy, size: heroSize, rx: 0.5, ry: -0.5, rz: 0.06, o: 1 });
-    at({ at: heroH * 0.6, x: 0.62, y: 0.42, size: big * 0.85, rx: 0.3, ry: 0.4, rz: -0.18, o: 1 });
-    at({ at: aboutTop + vh * 0.1, x: 0.72, y: 0.3, size: big * 0.6, rx: 0.2, ry: 1.2, rz: -0.3, o: 1 });
-    at({ at: aboutTop + vh * 0.55, x: 1.2, y: 0.05, size: big * 0.4, rx: 0.1, ry: 1.9, rz: -0.5, o: 0 });
+    // no celular ele sai pela direita antes de a foto do Roger subir, para não passar na frente do rosto
+    at({ at: heroH * 0.3, x: 0.7, y: Math.min(hy, 0.3), size: big * 0.75, rx: 0.3, ry: 0.4, rz: -0.18, o: 1 });
+    at({ at: heroH * 0.55, x: 1.25, y: 0.12, size: big * 0.45, rx: 0.1, ry: 1.6, rz: -0.45, o: 0 });
   } else {
     at({ at: 0, x: h.x, y: hy, size: heroSize, rx: 0.5, ry: -0.6, rz: 0.08, o: 1 });
     // ao rolar ele inclina, gira e encolhe, como se mergulhasse para a próxima dobra
@@ -72,7 +73,8 @@ function buildPath(): Key[] {
     const px = pRef === pSlot ? p.x : 0.78;
     const s = mobile ? vw * 0.42 : Math.min(vw * 0.2, 340);
     const gridRight = grid ? grid.getBoundingClientRect().right / vw : 0.9;
-    const dock = { x: mobile ? 0.8 : gridRight - 0.045, y: mobile ? 0.62 : 0.56, size: mobile ? vw * 0.4 : Math.min(vw * 0.19, 360) };
+    // no celular fica pequeno no canto de cima, logo abaixo do menu, longe dos botões de play dos cards
+    const dock = { x: mobile ? 0.84 : gridRight - 0.045, y: mobile ? 0.18 : 0.56, size: mobile ? vw * 0.3 : Math.min(vw * 0.19, 360) };
     const leave = gallery ? docCenter(gallery).y - gallery.getBoundingClientRect().height / 2 : p.y + vh * 2;
     at({ at: p.y - vh * 1.0, x: 1.2, y: 0.95, size: s * 0.7, rx: 0.6, ry: -1.4, rz: 0.5, o: 0 });
     at({ at: p.y - vh * 0.82, x: 0.95, y: 0.72, size: s * 0.85, rx: 0.45, ry: -0.9, rz: 0.35, o: 1 });

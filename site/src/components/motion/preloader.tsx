@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { markReady, preload } from "@/lib/preload";
 
 /**
- * Tela de carregamento: a logo vai se formando da esquerda para a direita e o contador sobe de 0 a 100%.
+ * Tela de carregamento: a tipografia da logo chega em velocidade, o rastro passa por baixo dela
+ * (animações em globals.css, classes pl-*) e o contador sobe de 0 a 100%.
  * O drone 3D (DroneFlight) desenha por cima desta tela e voa conforme `preload.progress`.
  *
  * O número acompanha o carregamento de verdade (fonte, primeiro vídeo do topo, drone 3D e a página),
@@ -20,7 +21,7 @@ export function Preloader() {
   const [gone, setGone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
-  const reveal = useRef<HTMLDivElement>(null);
+  const logo = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,6 +49,15 @@ export function Preloader() {
       return v.readyState >= 2 ? 0.6 : v.readyState >= 1 ? 0.25 : 0;
     };
 
+    // a animação da logo só dispara com as duas imagens prontas, para não começar pela metade
+    const imgs = Array.from(logo.current?.querySelectorAll("img") ?? []);
+    const go = () => logo.current?.classList.add("pl-go");
+    const goTimer = setTimeout(go, 700);
+    Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(() => {
+      clearTimeout(goTimer);
+      go();
+    });
+
     const start = performance.now();
     let shown = 0;
     let raf = 0;
@@ -67,7 +77,6 @@ export function Preloader() {
       preload.progress = shown;
       const pct = Math.round(shown * 100);
       if (counter.current) counter.current.textContent = String(pct);
-      if (reveal.current) reveal.current.style.clipPath = `inset(0 ${100 - shown * 100}% 0 0)`;
       if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
 
       if (shown === 1 && !finishing) {
@@ -88,6 +97,7 @@ export function Preloader() {
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(goTimer);
       window.removeEventListener("load", onLoad);
       html.style.overflow = "";
     };
@@ -110,14 +120,12 @@ export function Preloader() {
       <div aria-hidden className="hud-corners pointer-events-none absolute inset-4 opacity-50 [--s:22px] md:inset-8" />
       <div aria-hidden className="absolute top-1/2 left-1/2 size-[min(80vw,36rem)] -translate-1/2 rounded-full bg-acid/10 blur-3xl" />
 
-      {/* logo se formando: um contorno apagado embaixo e a logo real revelada pelo progresso */}
-      <div className="relative w-[min(62vw,22rem)]">
+      {/* logo em duas camadas do mesmo tamanho: o rastro por baixo e a tipografia por cima */}
+      <div ref={logo} className="relative w-[min(78vw,26rem)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-white.webp" alt="" width={800} height={202} className="w-full opacity-[0.08]" />
-        <div ref={reveal} className="absolute inset-0" style={{ clipPath: "inset(0 100% 0 0)" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-white.webp" alt="Roger FPV" width={800} height={202} className="w-full drop-shadow-[0_0_18px_rgb(198_255_31/0.35)]" />
-        </div>
+        <img src="/brand/logo-trail.webp" alt="" width={883} height={277} className="pl-trail absolute inset-0 h-full w-full" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-type.webp" alt="Roger FPV" width={883} height={277} className="pl-type relative w-full" />
       </div>
 
       {/* contador */}

@@ -252,7 +252,7 @@ export function Fleet() {
                 type="button"
                 onClick={() => goTo(i)}
                 aria-label={item.name}
-                className="p-1.5"
+                className="px-1.5 py-4"
               >
                 <span
                   className={cn(

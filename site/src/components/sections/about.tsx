@@ -107,7 +107,7 @@ export function About({ photo }: { photo: string }) {
                 <p className="text-4xl font-black tracking-tight md:text-5xl lg:text-[clamp(2rem,6vh,3rem)]">
                   {s.value}
                   {s.unit && (
-                    <span className="ml-1.5 text-lg font-semibold text-acid">
+                    <span className="ml-1.5 inline-block text-lg font-semibold whitespace-nowrap text-acid">
                       {s.unit}
                     </span>
                   )}
