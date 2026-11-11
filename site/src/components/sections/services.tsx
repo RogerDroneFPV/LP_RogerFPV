@@ -61,7 +61,7 @@ export function Services() {
         items={SERVICES}
         stepVh={55}
         heading={
-          <h2 className="font-display text-[clamp(2rem,3.6vw,4rem)] leading-[0.92] font-black">
+          <h2 className="font-display text-[clamp(1.9rem,min(3.6vw,6vh),4rem)] leading-[0.92] font-black">
             Um drone certo para cada <span className="text-acid">tipo de cena.</span>
           </h2>
         }

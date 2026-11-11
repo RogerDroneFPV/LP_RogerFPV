@@ -73,9 +73,9 @@ export function StickyScroll({
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div className="container-x grid h-full w-full grid-rows-[auto_1fr] gap-6 pt-24 pb-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-12 lg:pt-28 lg:pb-10">
           {/* lista */}
-          <div className="flex flex-col lg:col-span-5">
+          <div className="flex min-h-0 flex-col lg:col-span-5">
             {heading}
-            <ol className="mt-6 hidden flex-1 flex-col justify-center lg:flex">
+            <ol className="mt-[clamp(0.75rem,2.5vh,1.5rem)] hidden min-h-0 flex-1 flex-col justify-center lg:flex">
               {items.map((item, i) => {
                 const on = i === active;
                 return (
@@ -87,7 +87,7 @@ export function StickyScroll({
                       type="button"
                       onClick={() => goTo(i)}
                       aria-current={on}
-                      className="group flex w-full items-baseline gap-5 py-3 text-left"
+                      className="group flex w-full items-baseline gap-5 py-[clamp(0.3rem,1.2vh,0.75rem)] text-left"
                     >
                       <span
                         className={cn(
@@ -99,7 +99,7 @@ export function StickyScroll({
                       </span>
                       <span
                         className={cn(
-                          "text-[clamp(1.25rem,1.9vw,2rem)] font-bold tracking-tight transition-colors duration-500",
+                          "text-[clamp(1.05rem,min(1.9vw,3.3vh),2rem)] font-bold tracking-tight transition-colors duration-500",
                           on
                             ? "text-ink"
                             : "text-ink-faint group-hover:text-ink-soft",
@@ -121,7 +121,7 @@ export function StickyScroll({
                           }}
                           className="overflow-hidden pl-11 text-ink-muted"
                         >
-                          <span className="block max-w-md pb-4">
+                          <span className="block max-w-md pb-[clamp(0.4rem,1.6vh,1rem)] text-[clamp(0.85rem,1.9vh,1rem)]">
                             {item.description}
                           </span>
                         </motion.p>
