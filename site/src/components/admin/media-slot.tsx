@@ -37,7 +37,7 @@ export function MediaSlot({
       const conv = type === "image" ? CONVERTERS.foto : CONVERTERS.video;
       toast.error(type === "image" ? "Envie a foto em .webp" : "Envie o vídeo em .mp4", {
         description: `Esse arquivo está em outro formato. Converta grátis no ${conv.name} e envie de novo.`,
-        action: { label: `Abrir ${conv.name}`, onClick: () => window.open(conv.url, "_blank", "noopener") },
+        action: { label: `Abrir ${conv.name}`, onClick: () => window.open(conv.url, "_blank", "noopener,noreferrer") },
         duration: 12000,
       });
       reset();

@@ -72,6 +72,7 @@ export function Nav() {
               width={800}
               height={202}
               priority
+              sizes="130px"
               className="h-7 w-auto md:h-8"
             />
           </a>

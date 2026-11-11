@@ -42,8 +42,10 @@ export function Preloader() {
     const onLoad = () => (pageOk = true);
     window.addEventListener("load", onLoad);
 
+    // o vídeo do topo é procurado uma vez só (e de novo apenas enquanto ainda não existe)
+    let heroVideo: HTMLVideoElement | null = null;
     const videoProgress = () => {
-      const v = document.querySelector<HTMLVideoElement>("#hero video[src]");
+      const v = (heroVideo ??= document.querySelector<HTMLVideoElement>("#hero video[src]"));
       if (!v) return 0;
       if (v.readyState >= 3) return 1;
       return v.readyState >= 2 ? 0.6 : v.readyState >= 1 ? 0.25 : 0;
@@ -62,6 +64,7 @@ export function Preloader() {
     let shown = 0;
     let raf = 0;
     let finishing = false;
+    let lastPct = -1;
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -75,8 +78,12 @@ export function Preloader() {
       if (Math.min(real, cap) >= 1 && shown > 0.975) shown = 1;
 
       preload.progress = shown;
+      // só mexe na página quando o número muda de verdade
       const pct = Math.round(shown * 100);
-      if (counter.current) counter.current.textContent = String(pct);
+      if (pct !== lastPct) {
+        lastPct = pct;
+        if (counter.current) counter.current.textContent = String(pct);
+      }
       if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
 
       if (shown === 1 && !finishing) {
@@ -125,7 +132,7 @@ export function Preloader() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-trail.webp" alt="" width={883} height={277} className="pl-trail absolute inset-0 h-full w-full" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-type.webp" alt="Roger FPV" width={883} height={277} className="pl-type relative w-full" />
+        <img src="/brand/logo-type.webp" alt="Roger FPV" width={883} height={277} fetchPriority="high" className="pl-type relative w-full" />
       </div>
 
       {/* contador */}

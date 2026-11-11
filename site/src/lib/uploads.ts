@@ -43,5 +43,4 @@ export const MIME_BY_EXT: Record<string, string> = {
   png: "image/png",
   webp: "image/webp",
   avif: "image/avif",
-  svg: "image/svg+xml",
 };

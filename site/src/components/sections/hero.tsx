@@ -72,7 +72,8 @@ export function Hero({
   const clips = useMemo<ReelClip[]>(
     () => [
       {
-        src: hero.video,
+        // no topo só aparecem 7 segundos de cada vídeo: usa o trecho leve em vez do arquivo completo
+        src: hero.videoDesktop ?? hero.video,
         mobileSrc: hero.videoMobile,
         poster: hero.poster,
         label: "Destaque",
@@ -85,13 +86,13 @@ export function Hero({
             Number(/evento|show/i.test(y.category)),
         )
         .map((p) => ({
-          src: p.src,
+          src: p.hero ?? p.src,
           mobileSrc: p.mobile,
           poster: p.poster,
           label: `${p.category} · ${p.title}`,
         })),
     ],
-    [hero.video, hero.videoMobile, hero.poster, portfolio],
+    [hero.video, hero.videoDesktop, hero.videoMobile, hero.poster, portfolio],
   );
 
   useGSAP(

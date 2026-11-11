@@ -13,6 +13,8 @@ export type VideoItem = {
   preview?: string;
   /** Trecho de 8s em 960px usado no topo no celular (opcional, cai no `src`) */
   mobile?: string;
+  /** Trecho de 8s leve usado no topo no computador (opcional, cai no `src`) */
+  hero?: string;
   poster?: string;
 };
 
@@ -22,6 +24,24 @@ export type Photo = {
   alt: string;
   /** foto deitada (paisagem): o card da galeria fica mais largo */
   wide?: boolean;
+};
+
+/** Foto de um serviço (seção "Um drone certo para cada tipo de cena"). O texto é fixo; só a imagem troca. */
+export type ServiceImage = {
+  id: string;
+  image: string;
+};
+
+/** Nome de cada serviço, na ordem em que aparece no site. */
+export const SERVICE_TITLES: Record<string, string> = {
+  eventos: "Eventos & Shows",
+  casamentos: "Casamentos",
+  esportes: "Esportes",
+  propaganda: "Propaganda",
+  institucional: "Institucional",
+  imoveis: "Imóveis",
+  agro: "Agro",
+  obras: "Obras & Inspeção",
 };
 
 export type Testimonial = {
@@ -42,6 +62,8 @@ export type SiteContent = {
     video: string;
     /** Versão mais leve para celular (opcional — cai no `video`) */
     videoMobile?: string;
+    /** Trecho de 8s leve para o topo no computador (opcional, cai no `video`) */
+    videoDesktop?: string;
     poster?: string;
     headline: string;
     subheadline: string;
@@ -51,6 +73,7 @@ export type SiteContent = {
   };
   portfolio: VideoItem[];
   gallery: Photo[];
+  services: ServiceImage[];
   testimonials: Testimonial[];
   clients: Client[];
   updatedAt?: string;
@@ -60,6 +83,7 @@ const v = (name: string) => ({
   src: `/media/videos/${name}.mp4`,
   preview: `/media/videos/${name}-preview.mp4`,
   mobile: `/media/videos/${name}-mobile.mp4`,
+  hero: `/media/videos/${name}-hero.mp4`,
   poster: `/media/videos/${name}.webp`,
 });
 
@@ -67,6 +91,7 @@ export const defaultContent: SiteContent = {
   hero: {
     video: "/media/videos/hero.mp4",
     videoMobile: "/media/videos/hero-mobile.mp4",
+    videoDesktop: "/media/videos/hero-hero.mp4",
     poster: "/media/videos/hero.webp",
     headline: "Imagens aéreas que fazem seu projeto decolar.",
     subheadline:
@@ -115,6 +140,8 @@ export const defaultContent: SiteContent = {
     { id: "f8", src: "/media/fotos/roger-ponte.webp", alt: "Roger pilotando sobre a ponte", wide: true },
   ],
 
+  services: Object.keys(SERVICE_TITLES).map((id) => ({ id, image: `/media/servicos/${id}.webp` })),
+
   // Depoimentos chegam depois (o Roger vai mandar pelo Drive) — cadastrar pelo painel.
   testimonials: [],
   clients: [
@@ -133,5 +160,7 @@ export function withDefaults(
     ...stored,
     hero: { ...defaultContent.hero, ...stored.hero },
     about: { ...defaultContent.about, ...stored.about },
+    // sempre os 8 serviços, na ordem fixa; só a imagem pode vir do conteúdo salvo
+    services: defaultContent.services.map((d) => stored.services?.find((s) => s?.id === d.id && s.image) ?? d),
   };
 }

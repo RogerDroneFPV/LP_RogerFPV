@@ -6,6 +6,7 @@
  * - cada item tem uma imagem que entra com cortina (clip-path) em vez dos gradientes;
  * - lista à esquerda acende o item ativo e expande a descrição; clicar num item rola até ele.
  */
+import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
@@ -144,16 +145,22 @@ export function StickyScroll({
                 exit={{ opacity: 1 }}
                 transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
               >
-                <motion.img
-                  src={current.image}
-                  alt={current.imageAlt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
+                <motion.div
+                  className="absolute inset-0"
                   initial={{ scale: 1.25 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-                />
+                >
+                  {/* o Next entrega a foto já no tamanho da tela de quem visita (bem menor no celular) */}
+                  <Image
+                    src={current.image}
+                    alt={current.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 58vw, 100vw"
+                    unoptimized={!current.image.startsWith("/media/")}
+                    className="object-cover"
+                  />
+                </motion.div>
               </motion.div>
             </AnimatePresence>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />

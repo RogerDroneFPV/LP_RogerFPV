@@ -43,7 +43,7 @@ async function Site() {
         <Hero hero={content.hero} portfolio={content.portfolio} />
         <About photo={content.about.photo} />
         <Fleet />
-        <Services />
+        <Services images={content.services} />
         <Portfolio items={content.portfolio} />
         <Gallery photos={content.gallery} />
         <Clients clients={content.clients} testimonials={content.testimonials} />

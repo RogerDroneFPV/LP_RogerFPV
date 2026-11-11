@@ -102,7 +102,7 @@ function buildPath(): Key[] {
   return keys.filter((k, i) => i === 0 || k.at > keys[i - 1].at + 1);
 }
 
-type Three = typeof import("three");
+type Three = typeof import("./three-lite");
 
 /**
  * Neon na ponta de cada hélice. O anel é filho do disco da hélice, então fica exatamente no plano dela
@@ -116,8 +116,19 @@ function addPropRings(THREE: Three, model: InstanceType<Three["Object3D"]>) {
   model.traverse((o) => {
     if (o instanceof THREE.Mesh && (o.material as { name?: string }).name === "Material.005") props.push(o);
   });
-  const glow = (opacity: number) =>
-    new THREE.MeshBasicMaterial({ color: ACID, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  // Todos os arcos de uma hélice viram UMA peça só. O brilho de cada arco vai na transparência de cada
+  // vértice, então o visual é o mesmo de antes,
+  // mas a placa de vídeo desenha 4 objetos por quadro em vez de 100.
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const tinted = (geo: InstanceType<Three["TorusGeometry"]>, intensity: number, angle: number) => {
+    const n = geo.attributes.position.count;
+    // cor + transparência por vértice (4 valores): a transparência é a força do brilho daquele arco
+    const colors = new Float32Array(n * 4);
+    for (let v = 0; v < n; v++) colors.set([ACID.r, ACID.g, ACID.b, intensity], v * 4);
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 4));
+    if (angle) geo.rotateZ(angle);
+    return geo;
+  };
 
   for (const prop of props) {
     // o disco é um círculo de raio 1 no plano XY local, centrado na origem
@@ -126,18 +137,17 @@ function addPropRings(THREE: Three, model: InstanceType<Three["Object3D"]>) {
     const r = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) / 2;
     const c = bb.getCenter(new THREE.Vector3());
     const SEG = 0.34;
+    const parts: InstanceType<Three["TorusGeometry"]>[] = [];
     for (let i = 0; i < 12; i++) {
       const op = Math.pow(0.74, i);
-      const arc = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.026, 6, 12, SEG), glow(op));
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.085, 6, 12, SEG), glow(op * 0.25));
-      arc.position.copy(c);
-      halo.position.copy(c);
-      arc.rotation.z = halo.rotation.z = -i * SEG;
-      prop.add(arc, halo);
+      parts.push(tinted(new THREE.TorusGeometry(r, r * 0.026, 6, 12, SEG), op, -i * SEG));
+      parts.push(tinted(new THREE.TorusGeometry(r, r * 0.085, 6, 12, SEG), op * 0.25, -i * SEG));
     }
-    const base = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.01, 6, 96), glow(0.25));
-    base.position.copy(c);
-    prop.add(base);
+    parts.push(tinted(new THREE.TorusGeometry(r, r * 0.01, 6, 96), 0.25, 0));
+    const merged = THREE.mergeGeometries(parts);
+    parts.forEach((g) => g.dispose());
+    merged.translate(c.x, c.y, c.z);
+    prop.add(new THREE.Mesh(merged, material));
   }
   return props;
 }
@@ -211,13 +221,14 @@ export function DroneFlight() {
 
     async function start() {
       if (!canvas) return;
-      const THREE = await import("three");
-      const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const THREE = await import("./three-lite");
+      const { GLTFLoader } = THREE;
       if (disposed) return;
 
       const reduced = prefersReducedMotion();
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 1.75));
+      // teto de resolução: acima disso o ganho visual é mínimo e o custo de GPU cresce ao quadrado
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -285,6 +296,8 @@ export function DroneFlight() {
       let returned = preload.done;
       const tilt = { x: 0, y: 0 };
       let curZ = 0;
+      let lastZ = "?";
+      let lastOp = "?";
       const clock = new THREE.Clock();
       let raf = 0;
 
@@ -294,7 +307,8 @@ export function DroneFlight() {
         const t = clock.elapsedTime;
         // durante o pré-loading o drone fica acima da tela de carregamento; depois volta para baixo do menu
         const since = preload.done ? (performance.now() - preload.doneAt) / 1000 : 0;
-        canvas.style.zIndex = !preload.done || since < 1.3 ? "65" : "";
+        const z = !preload.done || since < 1.3 ? "65" : "";
+        if (z !== lastZ) canvas.style.zIndex = lastZ = z;
         const target = preload.done ? sample(keys, window.scrollY) : preloadKey(preload.progress, vw, vh);
         if (preload.done && !returned) {
           // depois de atravessar a tela ele volta entrando pela direita, já na altura do lugar dele no topo
@@ -308,7 +322,8 @@ export function DroneFlight() {
         tilt.x += (pointer.y * 0.25 - tilt.x) * k;
         tilt.y += (pointer.x * 0.35 - tilt.y) * k;
 
-        canvas.style.opacity = cur.o.toFixed(3);
+        const op = cur.o.toFixed(2);
+        if (op !== lastOp) canvas.style.opacity = lastOp = op;
         if (cur.o < 0.01) return; // invisível: não gasta GPU
 
         const bob = reduced ? 0 : Math.sin(t * 1.6) * 0.012;

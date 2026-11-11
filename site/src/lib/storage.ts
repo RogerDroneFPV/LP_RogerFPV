@@ -91,6 +91,42 @@ async function writeS3(content: SiteContent) {
   );
 }
 
+// ---------------------------------------------------------------- dados internos
+
+/**
+ * Pequenos arquivos de controle (ex.: tentativas de login). No modo local ficam fora da pasta de uploads,
+ * então não são servidos pelo site. Nunca lançam erro: se o disco for somente leitura, o chamador segue em memória.
+ */
+export async function readPrivateJson<T>(name: string): Promise<T | null> {
+  try {
+    if (useS3) {
+      const res = await client().send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: `_interno/${name}` }));
+      return JSON.parse((await res.Body?.transformToString()) ?? "null");
+    }
+    return JSON.parse(await readFile(path.join(STORAGE_DIR, name), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+export async function writePrivateJson(name: string, data: unknown) {
+  try {
+    const body = JSON.stringify(data);
+    if (useS3) {
+      await client().send(
+        new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: `_interno/${name}`, Body: body, ContentType: "application/json", CacheControl: "no-store" }),
+      );
+      return;
+    }
+    await mkdir(STORAGE_DIR, { recursive: true });
+    const file = path.join(STORAGE_DIR, name);
+    await writeFile(`${file}.tmp`, body);
+    await rename(`${file}.tmp`, file);
+  } catch {
+    // melhor esforço
+  }
+}
+
 // ---------------------------------------------------------------- api
 
 // Cache curto em memória: o site lê o conteúdo a cada visita e o S3 cobra/demora por leitura.

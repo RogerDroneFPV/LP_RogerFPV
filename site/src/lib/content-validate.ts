@@ -29,6 +29,7 @@ export function sanitizeContent(input: unknown): SiteContent | null {
     hero: {
       video: url(hero.video),
       videoMobile: optUrl(hero.videoMobile),
+      videoDesktop: optUrl(hero.videoDesktop),
       poster: optUrl(hero.poster),
       headline: str(hero.headline, 120),
       subheadline: str(hero.subheadline, 300),
@@ -41,9 +42,11 @@ export function sanitizeContent(input: unknown): SiteContent | null {
       src: url(p.src),
       preview: optUrl(p.preview),
       mobile: optUrl(p.mobile),
+      hero: optUrl(p.hero),
       poster: optUrl(p.poster),
     })),
     gallery: arr(c.gallery, 40).map((p, i) => ({ id: id(p.id, i), src: url(p.src), alt: str(p.alt, 160), wide: p.wide === true || undefined })),
+    services: arr(c.services, 12).map((s, i) => ({ id: id(s.id, i), image: url(s.image) })),
     testimonials: arr(c.testimonials, 20).map((t, i) => ({
       id: id(t.id, i),
       name: str(t.name, 80),
@@ -56,6 +59,7 @@ export function sanitizeContent(input: unknown): SiteContent | null {
   if (!out.hero.video || !out.hero.headline || !out.about.photo) return null;
   out.portfolio = out.portfolio.filter((p) => p.src);
   out.gallery = out.gallery.filter((p) => p.src);
+  out.services = out.services.filter((s) => s.image);
   out.testimonials = out.testimonials.filter((t) => t.name && t.quote);
   out.clients = out.clients.filter((cl) => cl.name);
   return out;

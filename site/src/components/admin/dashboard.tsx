@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ExternalLink, Info, Loader2, LogOut, Save } from "lucide-react";
 import { toast } from "sonner";
 import { logout, saveSiteContent } from "@/app/admin/actions";
-import type { SiteContent } from "@/lib/content";
+import { SERVICE_TITLES, type SiteContent } from "@/lib/content";
 import { CONVERTERS, MAX_MB } from "@/lib/uploads";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,7 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { MediaSlot } from "./media-slot";
 
 /**
- * Painel do Roger: só SUBSTITUI os vídeos do portfólio e as fotos da galeria.
+ * Painel do Roger: só SUBSTITUI os vídeos do portfólio, as fotos da galeria e as fotos dos serviços.
  * Não dá para adicionar, remover, reordenar nem editar textos (o servidor também garante isso).
  */
 export function Dashboard({ initial }: { initial: SiteContent }) {
@@ -36,7 +36,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
       ...c,
       portfolio: c.portfolio.map((p, j) =>
         j === i
-          ? { ...p, src, poster, preview: undefined, mobile: undefined }
+          ? { ...p, src, poster, preview: undefined, mobile: undefined, hero: undefined }
           : p,
       ),
     }));
@@ -60,6 +60,9 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
     };
     img.src = src;
   };
+
+  const replaceService = (i: number, image: string) =>
+    setContent((c) => ({ ...c, services: c.services.map((s, j) => (j === i ? { ...s, image } : s)) }));
 
   function save() {
     startSaving(async () => {
@@ -105,7 +108,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
               variant="outline"
               size="sm"
               nativeButton={false}
-              render={<a href="/" target="_blank" rel="noopener" />}
+              render={<a href="/" target="_blank" rel="noopener noreferrer" />}
             >
               <ExternalLink /> Ver site
             </Button>
@@ -134,6 +137,9 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
             </TabsTrigger>
             <TabsTrigger value="galeria" className="flex-none px-4">
               Fotos da galeria
+            </TabsTrigger>
+            <TabsTrigger value="servicos" className="flex-none px-4">
+              Fotos dos serviços
             </TabsTrigger>
           </TabsList>
 
@@ -179,6 +185,24 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
               ))}
             </div>
           </TabsContent>
+
+          <TabsContent value="servicos">
+            <p className="mb-6 max-w-2xl text-sm text-ink-muted">
+              Foto que aparece ao lado de cada serviço, na parte &quot;Um drone certo para cada tipo de cena&quot;. Fotos em pé
+              ou quase quadradas encaixam melhor.
+            </p>
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
+              {content.services.map((s, i) => (
+                <div key={s.id} className="rounded-xl border border-line bg-surface p-3">
+                  <MediaSlot type="image" compact aspect="aspect-[4/5]" src={s.image} onChange={(m) => replaceService(i, m.src)} />
+                  <p className="mt-3 text-sm font-medium">
+                    <span className="mr-2 text-ink-faint tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    {SERVICE_TITLES[s.id] ?? s.id}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </TabsContent>
         </Tabs>
 
         {/* aviso de formatos */}
@@ -204,7 +228,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
               <a
                 href={CONVERTERS.foto.url}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 className="font-medium text-acid underline-offset-4 hover:underline"
               >
                 {CONVERTERS.foto.name}
@@ -213,7 +237,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
               <a
                 href={CONVERTERS.video.url}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 className="font-medium text-acid underline-offset-4 hover:underline"
               >
                 {CONVERTERS.video.name}

@@ -1,6 +1,7 @@
 "use server";
 
 import nodemailer from "nodemailer";
+import { CONTACT_LIMIT, clientIp, lockedFor, registerHit } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
 
 type Field = "nome" | "telefone" | "email" | "mensagem";
@@ -34,6 +35,13 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldErrors.email = "Esse e-mail não parece válido.";
   if (mensagem.length < 5) fieldErrors.mensagem = "Fala um pouco sobre o projeto.";
   if (Object.keys(fieldErrors).length) return { status: "error", fieldErrors, values };
+
+  // limite de envios por visitante: o formulário não pode virar disparador de spam
+  const ip = await clientIp();
+  if (await lockedFor(CONTACT_LIMIT, ip)) {
+    return { status: "error", message: "Muitas mensagens em pouco tempo. Me chama no WhatsApp ou tente de novo em alguns minutos.", values };
+  }
+  await registerHit(CONTACT_LIMIT, ip);
 
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {

@@ -1,10 +1,11 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { jwtVerify, SignJWT } from "jose";
 
 export const SESSION_COOKIE = "rfpv_session";
-const SESSION_DAYS = 7;
+/** A sessão vale 3 dias; depois disso o painel pede a senha de novo. */
+const SESSION_HOURS = 72;
 
 function secret() {
   const s = process.env.AUTH_SECRET;
@@ -22,44 +23,40 @@ export function checkCredentials(user: string, password: string) {
   const u = process.env.ADMIN_USER;
   const p = process.env.ADMIN_PASSWORD;
   if (!u || !p) return false;
+  // senha fraca no servidor não entra: evita um painel "protegido" por 1234
+  if (p.length < 10) {
+    console.error("[admin] ADMIN_PASSWORD tem menos de 10 caracteres; login bloqueado até trocar por uma senha forte");
+    return false;
+  }
   // avalia os dois sempre, para não vazar qual campo errou pelo tempo de resposta
   const okUser = safeEqual(user, u);
   const okPass = safeEqual(password, p);
   return okUser && okPass;
 }
 
-// Limite simples de tentativas por IP (em memória — suficiente para um painel de uma pessoa só).
-const attempts = new Map<string, { count: number; until: number }>();
-const MAX_ATTEMPTS = 5;
-const LOCK_MS = 15 * 60_000;
-
-export function isLocked(ip: string) {
-  const a = attempts.get(ip);
-  return Boolean(a && a.count >= MAX_ATTEMPTS && Date.now() < a.until);
-}
-
-export function registerFailure(ip: string) {
-  const a = attempts.get(ip);
-  const expired = !a || Date.now() > a.until;
-  attempts.set(ip, { count: expired ? 1 : a.count + 1, until: Date.now() + LOCK_MS });
-}
-
-export function clearFailures(ip: string) {
-  attempts.delete(ip);
+/**
+ * "Impressão digital" do usuário e senha atuais, guardada dentro da sessão.
+ * Trocar a senha (ou o usuário) no servidor muda esse valor e derruba todas as sessões antigas na hora.
+ */
+function credentialsFingerprint() {
+  return createHmac("sha256", process.env.AUTH_SECRET ?? "")
+    .update(`${process.env.ADMIN_USER ?? ""}\n${process.env.ADMIN_PASSWORD ?? ""}`)
+    .digest("hex")
+    .slice(0, 32);
 }
 
 export async function createSession() {
-  const token = await new SignJWT({ role: "admin" })
+  const token = await new SignJWT({ role: "admin", cf: credentialsFingerprint() })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_DAYS}d`)
+    .setExpirationTime(`${SESSION_HOURS}h`)
     .sign(secret());
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    httpOnly: true, // o JavaScript da página não consegue ler
+    secure: process.env.NODE_ENV === "production", // só trafega por HTTPS
+    sameSite: "strict", // nunca é enviado em requisições vindas de outros sites (CSRF)
     path: "/",
-    maxAge: SESSION_DAYS * 24 * 60 * 60,
+    maxAge: SESSION_HOURS * 60 * 60,
   });
 }
 
@@ -68,10 +65,10 @@ export async function destroySession() {
 }
 
 export async function verifyToken(token: string | undefined) {
-  if (!token) return false;
+  if (!token || token.length > 2048) return false;
   try {
-    await jwtVerify(token, secret());
-    return true;
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    return payload.role === "admin" && typeof payload.cf === "string" && safeEqual(payload.cf, credentialsFingerprint());
   } catch {
     return false;
   }
@@ -79,4 +76,19 @@ export async function verifyToken(token: string | undefined) {
 
 export async function isAuthenticated() {
   return verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
+}
+
+/**
+ * Confere se a requisição veio do próprio site (cabeçalho Origin igual ao Host).
+ * As Server Actions do Next já fazem isso sozinhas; as rotas de API precisam chamar.
+ */
+export function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }

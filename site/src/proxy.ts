@@ -9,7 +9,13 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (slug && pathname === `/${slug}`) {
-    return NextResponse.rewrite(new URL("/admin", request.url));
+    const res = NextResponse.rewrite(new URL("/admin", request.url));
+    // o painel nunca é guardado em cache, nunca é indexado e não entrega o endereço secreto
+    // para outros sites pelo cabeçalho Referer
+    res.headers.set("Cache-Control", "no-store, max-age=0");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
   }
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return NextResponse.rewrite(new URL("/__nao-encontrado", request.url));
