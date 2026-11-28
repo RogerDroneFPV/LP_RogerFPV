@@ -2,20 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { markReady, preload } from "@/lib/preload";
+import { Brand } from "@/components/brand";
 
 /**
- * Tela de carregamento: a tipografia da logo chega em velocidade, o rastro passa por baixo dela
- * (animações em globals.css, classes pl-*) e o contador sobe de 0 a 100%.
- * O drone 3D (DroneFlight) desenha por cima desta tela e voa conforme `preload.progress`.
+ * Tela de carregamento: a marca "ROGER FPV" chega em velocidade (animação em globals.css, classe pl-type)
+ * e o contador sobe de 0 a 100%.
  *
- * O número acompanha o carregamento de verdade (fonte, primeiro vídeo do topo, drone 3D e a página),
+ * O número acompanha o carregamento de verdade (fonte, primeiro vídeo do topo e a página),
  * nunca anda mais rápido que MIN_MS (para a animação dar tempo de aparecer) e, se algo travar,
  * completa sozinho em MAX_MS.
  */
-const MIN_MS = 3400;
+const MIN_MS = 2600;
 const MIN_MS_REPEAT = 1100; // segunda visita na mesma sessão: arquivos já estão em cache
 const MAX_MS = 9000;
-const HOLD_MS = 1250; // em 100% o drone atravessa a tela (FLY_MS no drone-flight) e só então o site abre
+const HOLD_MS = 450; // pausa curta em 100% antes do site abrir
 
 export function Preloader() {
   const [gone, setGone] = useState(false);
@@ -51,11 +51,10 @@ export function Preloader() {
       return v.readyState >= 2 ? 0.6 : v.readyState >= 1 ? 0.25 : 0;
     };
 
-    // a animação da logo só dispara com as duas imagens prontas, para não começar pela metade
-    const imgs = Array.from(logo.current?.querySelectorAll("img") ?? []);
+    // a animação da marca só dispara com a fonte pronta, para não trocar de fonte no meio
     const go = () => logo.current?.classList.add("pl-go");
     const goTimer = setTimeout(go, 700);
-    Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(() => {
+    (document.fonts?.ready ?? Promise.resolve()).then(() => {
       clearTimeout(goTimer);
       go();
     });
@@ -69,9 +68,8 @@ export function Preloader() {
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const elapsed = performance.now() - start;
-      const sum = (fontsOk ? 0.1 : 0) + videoProgress() * 0.45 + (preload.droneReady ? 0.3 : 0) + (pageOk ? 0.15 : 0);
-      // até o drone carregar o número para em 30%, para ele aparecer logo no começo do voo
-      const real = elapsed > MAX_MS ? 1 : preload.droneReady ? sum : Math.min(sum, 0.3);
+      const sum = (fontsOk ? 0.15 : 0) + videoProgress() * 0.6 + (pageOk ? 0.25 : 0);
+      const real = elapsed > MAX_MS ? 1 : sum;
       const cap = Math.min(1, elapsed / minMs);
       // só sobe: o vídeo pode oscilar entre "pronto" e "carregando" e o número não pode voltar
       shown = Math.max(shown, shown + (Math.min(real, cap) - shown) * 0.1);
@@ -127,12 +125,8 @@ export function Preloader() {
       <div aria-hidden className="hud-corners pointer-events-none absolute inset-4 opacity-50 [--s:22px] md:inset-8" />
       <div aria-hidden className="absolute top-1/2 left-1/2 size-[min(80vw,36rem)] -translate-1/2 rounded-full bg-acid/10 blur-3xl" />
 
-      {/* logo em duas camadas do mesmo tamanho: o rastro por baixo e a tipografia por cima */}
-      <div ref={logo} className="relative w-[min(78vw,26rem)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-trail.webp" alt="" width={883} height={277} className="pl-trail absolute inset-0 h-full w-full" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-type.webp" alt="Roger FPV" width={883} height={277} fetchPriority="high" className="pl-type relative w-full" />
+      <div ref={logo} className="relative">
+        <Brand className="pl-type text-[clamp(3.5rem,14vw,7rem)]" />
       </div>
 
       {/* contador */}

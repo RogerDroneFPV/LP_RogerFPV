@@ -1,16 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gsap, scrollToTarget, useGSAP } from "@/lib/gsap";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { Brand } from "@/components/brand";
 import { WhatsAppIcon } from "@/components/icons";
 
 const LINKS = [
   { href: "#sobre", label: "Sobre" },
-  { href: "#frota", label: "Frota" },
-  { href: "#servicos", label: "Serviços" },
   { href: "#portfolio", label: "Portfólio" },
   { href: "#galeria", label: "Galeria" },
   { href: "#contato", label: "Contato" },
@@ -54,7 +52,7 @@ export function Nav() {
       <header ref={ref} className="container-x fixed inset-x-0 top-0 z-50 pt-4">
         <nav
           className={cn(
-            "flex items-center justify-between rounded-full border py-2.5 pr-2.5 pl-5 transition-all duration-500 md:pl-6",
+            "relative flex items-center justify-between rounded-full border py-2.5 pr-2.5 pl-5 transition-all duration-500 md:pl-6",
             scrolled || open
               ? "border-line-strong bg-canvas/70 backdrop-blur-xl"
               : "border-transparent bg-transparent",
@@ -66,18 +64,11 @@ export function Nav() {
             aria-label="Roger.FPV, voltar ao início"
             className="-my-1 flex items-center py-2"
           >
-            <Image
-              src="/brand/logo-white.png"
-              alt="Roger FPV"
-              width={800}
-              height={202}
-              priority
-              sizes="130px"
-              className="h-7 w-auto md:h-8"
-            />
+            <Brand className="text-2xl md:text-[1.75rem]" />
           </a>
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          {/* no desktop os links ficam no centro exato da barra, independente da largura da marca e do botão */}
+          <ul className="hidden items-center gap-1 lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2">
             {LINKS.map((l) => (
               <li key={l.href}>
                 <a

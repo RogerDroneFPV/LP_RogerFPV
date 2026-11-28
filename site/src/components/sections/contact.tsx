@@ -5,6 +5,7 @@ import { ArrowUpRight, Loader2, Mail, MapPin, Send } from "lucide-react";
 import { type ContactState, sendContact } from "@/app/actions/contact";
 import { site, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { Brand } from "@/components/brand";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { RevealText } from "@/components/motion/reveal";
 import { TextRoll } from "@/components/motion/text-roll";
@@ -46,7 +47,7 @@ export function Contact() {
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-12 xl:gap-20">
         <div className="lg:col-span-6">
           <RevealText className="font-display text-[clamp(2.5rem,5.6vw,6rem)] leading-[0.9] font-black">
-            Bora tirar seu projeto do chão?
+            Vamos tirar seu projeto do chão?
           </RevealText>
           <p className="mt-8 max-w-md text-lg text-black/70">
             Conta o que você precisa: data, local e tipo de evento. Respondo com um orçamento sob medida.
@@ -78,8 +79,7 @@ export function Contact() {
             <div className="flex items-start gap-4 px-5 pt-4 text-black/70">
               <MapPin className="mt-0.5 size-6 shrink-0" strokeWidth={1.6} />
               <p>
-                Base em <span className="font-semibold text-black">Ariquemes (RO)</span>. Atendo todo o estado, incluindo{" "}
-                {site.cities.slice(1).join(", ")} e região, e viajo para outros estados.
+                Base em <span className="font-semibold text-black">Ariquemes (RO)</span> · Atende Brasil e Exterior.
               </p>
             </div>
           </div>
@@ -194,12 +194,9 @@ export function Footer() {
       <div className="container-x">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-sm lg:max-w-xs xl:max-w-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-white.webp" alt="Roger FPV" width={800} height={202} loading="lazy" className="h-12 w-auto" />
+            <Brand className="text-4xl" />
             <p className="mt-6 text-ink-muted">Filmagem aérea com drones FPV e estabilizados. {site.base}.</p>
           </div>
-          {/* espaço onde o drone 3D pousa */}
-          <div data-drone-slot="footer" aria-hidden className="h-56 lg:h-auto lg:min-h-64 lg:flex-1 lg:self-stretch" />
           <div className="flex flex-wrap gap-x-12 gap-y-8 text-sm sm:gap-x-20">
             <div>
               <p className="mb-4 text-ink-muted">Contato</p>

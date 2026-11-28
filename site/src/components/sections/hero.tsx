@@ -46,11 +46,6 @@ function Osd() {
           00:00:00:00
         </span>
       </div>
-      <div className="absolute top-20 right-3 hidden text-right md:right-5 md:block">
-        4K · 60FPS · 4:3
-        <br />
-        <span className="text-ink-muted">ISO 100 · 1/120</span>
-      </div>
     </div>
   );
 }
@@ -63,10 +58,16 @@ export function Hero({
   portfolio: SiteContent["portfolio"];
 }) {
   const root = useRef<HTMLElement>(null);
-  // a última palavra do título vai em verde
-  const words = hero.headline.trim().split(/\s+/);
-  const headLast = words.pop();
-  const headStart = words.join(" ");
+  // título em 2 linhas no desktop ("Imagens aéreas que fazem / seu projeto decolar."), última palavra em verde.
+  // Quebras com "\n" no texto têm prioridade; sem elas, quebra depois da 4ª palavra.
+  const headLines = hero.headline.includes("\n")
+    ? hero.headline.trim().split(/\s*\n\s*/)
+    : (() => {
+        const w = hero.headline.trim().split(/\s+/);
+        return w.length > 4 ? [w.slice(0, 4), w.slice(4)].map((l) => l.join(" ")) : [w.join(" ")];
+      })();
+  const lastLine = headLines.pop()!.split(" ");
+  const headLast = lastLine.pop();
 
   // o topo alterna entre o vídeo principal e os vídeos do portfólio
   const clips = useMemo<ReelClip[]>(
@@ -146,30 +147,32 @@ export function Hero({
 
       <Osd />
 
-      <div className="hero-content container-x relative z-20 grid h-full grid-rows-[1fr_auto] gap-2 pt-24 pb-20 lg:grid-cols-12 lg:grid-rows-1 lg:items-center lg:gap-10 lg:pt-16 lg:pb-0">
-        {/* espaço do drone 3D (à direita no desktop, acima do texto no celular) */}
-        <div
-          data-drone-slot="hero"
-          aria-hidden
-          className="min-h-40 lg:order-2 lg:col-span-6 lg:h-[62%]"
-        />
-        <div className="flex flex-col items-start text-left lg:order-1 lg:col-span-6">
+      <div className="hero-content container-x relative z-20 grid h-full grid-rows-[1fr_auto] gap-2 pt-24 pb-20 lg:grid-rows-1 lg:place-items-center lg:pt-16 lg:pb-0">
+        {/* no celular empurra o texto para baixo; no desktop o texto fica no centro da tela */}
+        <div aria-hidden className="lg:hidden" />
+        <div className="flex flex-col items-center text-center">
           <RevealText
             as="h1"
             immediate
             delay={0.6}
-            className="font-display max-w-[18ch] text-[clamp(2.25rem,4.6vw,4.75rem)] leading-[1] font-black"
+            className="font-display text-[clamp(2.5rem,5.8vw,6.25rem)] leading-[1.08] font-extrabold tracking-[-0.01em]"
           >
-            {headStart} <span className="text-acid">{headLast}</span>
+            {/* no celular a linha não cabe, então lá o texto quebra sozinho */}
+            {headLines.map((l, i) => (
+              <span key={i}>
+                {l} <br className="hidden lg:block" />
+              </span>
+            ))}
+            {lastLine.join(" ")} <span className="text-acid">{headLast}</span>
           </RevealText>
-          <div className="mt-6 flex flex-col items-start gap-8 md:mt-8">
+          <div className="mt-[1.75rem] flex flex-col items-center gap-[2.25rem] md:mt-[2.5rem]">
             <p
               data-hero-fade
               className="max-w-xl text-base text-ink-soft md:text-lg"
             >
               {hero.subheadline}
             </p>
-            <div data-hero-fade className="flex flex-wrap items-center gap-3">
+            <div data-hero-fade className="flex flex-wrap items-center justify-center gap-3">
               <Magnetic>
                 <a
                   href={whatsappLink()}

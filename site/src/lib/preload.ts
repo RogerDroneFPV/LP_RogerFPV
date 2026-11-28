@@ -1,16 +1,14 @@
 /**
- * Estado compartilhado do pré-loading. O Preloader escreve aqui o progresso; o drone 3D lê a cada frame
- * para voar junto, e o topo espera `whenReady` para começar as animações de entrada.
+ * Estado compartilhado do pré-loading. O Preloader escreve aqui o progresso, e o topo espera
+ * `whenReady` para começar as animações de entrada.
  */
 export const preload = {
   /** 0 a 1, o valor mostrado na tela */
   progress: 0,
-  /** o modelo 3D já carregou e desenhou o primeiro frame (ou falhou e foi ignorado) */
-  droneReady: false,
   /** chegou a 100% e a tela de carregamento está saindo */
   done: false,
   doneAt: 0,
-  /** quando o contador chegou a 100% (o drone começa a atravessar a tela nesse momento) */
+  /** quando o contador chegou a 100% */
   fullAt: 0,
 };
 

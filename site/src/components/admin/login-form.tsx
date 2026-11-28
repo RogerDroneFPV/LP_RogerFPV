@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LockKeyhole } from "lucide-react";
 import { login, type LoginState } from "@/app/admin/actions";
+import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,8 +21,9 @@ export function LoginForm() {
     <main className="flex min-h-svh items-center justify-center bg-canvas px-4">
       <form action={action} className="relative w-full max-w-sm rounded-xl border border-line-strong bg-surface p-8">
         <div className="hud-corners pointer-events-none absolute -inset-px rounded-xl opacity-60 [--s:16px]" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-white.png" alt="Roger FPV" className="mx-auto mb-8 h-10 w-auto" />
+        <p className="mb-8 text-center">
+          <Brand className="text-4xl" />
+        </p>
         <p className="hud mb-6 flex items-center justify-center gap-2 text-ink-muted">
           <LockKeyhole className="size-3.5" /> Painel administrador
         </p>

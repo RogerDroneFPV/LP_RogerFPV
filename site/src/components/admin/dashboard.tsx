@@ -5,15 +5,16 @@ import { useRouter } from "next/navigation";
 import { ExternalLink, Info, Loader2, LogOut, Save } from "lucide-react";
 import { toast } from "sonner";
 import { logout, saveSiteContent } from "@/app/admin/actions";
-import { SERVICE_TITLES, type SiteContent } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 import { CONVERTERS, MAX_MB } from "@/lib/uploads";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
+import { Brand } from "@/components/brand";
 import { MediaSlot } from "./media-slot";
 
 /**
- * Painel do Roger: só SUBSTITUI os vídeos do portfólio, as fotos da galeria e as fotos dos serviços.
+ * Painel do Roger: só SUBSTITUI os vídeos do portfólio e as fotos da galeria.
  * Não dá para adicionar, remover, reordenar nem editar textos (o servidor também garante isso).
  */
 export function Dashboard({ initial }: { initial: SiteContent }) {
@@ -61,9 +62,6 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
     img.src = src;
   };
 
-  const replaceService = (i: number, image: string) =>
-    setContent((c) => ({ ...c, services: c.services.map((s, j) => (j === i ? { ...s, image } : s)) }));
-
   function save() {
     startSaving(async () => {
       const res = await saveSiteContent(content);
@@ -93,12 +91,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/logo-white.png"
-              alt="Roger FPV"
-              className="h-7 w-auto"
-            />
+            <Brand className="text-2xl" />
             <span className="hidden text-sm text-ink-muted sm:inline">
               Painel
             </span>
@@ -137,9 +130,6 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
             </TabsTrigger>
             <TabsTrigger value="galeria" className="flex-none px-4">
               Fotos da galeria
-            </TabsTrigger>
-            <TabsTrigger value="servicos" className="flex-none px-4">
-              Fotos dos serviços
             </TabsTrigger>
           </TabsList>
 
@@ -186,23 +176,6 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
             </div>
           </TabsContent>
 
-          <TabsContent value="servicos">
-            <p className="mb-6 max-w-2xl text-sm text-ink-muted">
-              Foto que aparece ao lado de cada serviço, na parte &quot;Um drone certo para cada tipo de cena&quot;. Fotos em pé
-              ou quase quadradas encaixam melhor.
-            </p>
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
-              {content.services.map((s, i) => (
-                <div key={s.id} className="rounded-xl border border-line bg-surface p-3">
-                  <MediaSlot type="image" compact aspect="aspect-[4/5]" src={s.image} onChange={(m) => replaceService(i, m.src)} />
-                  <p className="mt-3 text-sm font-medium">
-                    <span className="mr-2 text-ink-faint tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                    {SERVICE_TITLES[s.id] ?? s.id}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
         </Tabs>
 
         {/* aviso de formatos */}

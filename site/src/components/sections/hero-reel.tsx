@@ -128,10 +128,7 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
       ))}
 
       {clips.length > 1 && (
-        <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col items-start gap-2.5 md:inset-x-9 lg:inset-x-0 lg:bottom-20 lg:items-center lg:gap-3">
-          <p key={index} className="hud animate-in fade-in slide-in-from-bottom-1 text-ink-soft duration-700">
-            {clips[index]?.label}
-          </p>
+        <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col items-center md:inset-x-9 lg:inset-x-0 lg:bottom-20">
           <div className="flex gap-1.5">
             {clips.map((c, i) => (
               <span key={c.src + i} className="h-0.5 w-6 overflow-hidden rounded-full bg-white/20">

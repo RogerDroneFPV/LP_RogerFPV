@@ -110,7 +110,6 @@ export function Portfolio({ items }: { items: VideoItem[] }) {
           <RevealText className="font-display max-w-[14ch] text-[clamp(2.25rem,5vw,5rem)] leading-[0.92] font-black">
             Projetos em <span className="text-acid">movimento.</span>
           </RevealText>
-          <div data-drone-slot="portfolio" aria-hidden className="hidden self-stretch md:block md:flex-1" />
           <p className="max-w-sm text-ink-muted">
             <span className="hidden [@media(hover:hover)]:inline">Passe o mouse para ver em ação. </span>
             Clique para assistir completo.

@@ -7,13 +7,9 @@ import { site } from "@/lib/site";
 import { RevealGroup, RevealText } from "@/components/motion/reveal";
 
 const STATS = [
-  {
-    value: "FPV",
-    unit: "+ estabilizado",
-    label: "as duas linguagens de imagem com um só profissional",
-  },
-  { value: "4K", unit: "", label: "de resolução em toda captação" },
-  { value: "RO", unit: "+ BR", label: "base em Rondônia, voo onde precisar" },
+  { value: "FPV", unit: "+ estabilizado", label: "Versatilidade em captações aéreas." },
+  { value: "PRO", unit: "", label: "Estrutura e equipamentos profissionais." },
+  { value: "RO", unit: "+ BR", label: "Base em Rondônia, atuação nacional." },
 ];
 
 export function About({ photo }: { photo: string }) {
@@ -80,24 +76,23 @@ export function About({ photo }: { photo: string }) {
 
         <div className="lg:col-span-7">
           <RevealText className="font-display text-[clamp(2.25rem,min(4.6vw,7.8vh),5rem)] leading-[0.92] font-black">
-            Eu coloco a câmera onde{" "}
-            <span className="text-acid">ninguém mais chega.</span>
+            Imagens aéreas que revelam{" "}
+            <span className="text-acid">novas perspectivas.</span>
           </RevealText>
 
           <RevealGroup className="mt-10 grid gap-6 text-lg leading-relaxed text-ink-soft lg:mt-[clamp(1.25rem,4vh,2.5rem)] lg:text-[clamp(1rem,2.3vh,1.125rem)] xl:grid-cols-2 xl:gap-10">
             <p data-reveal>
               Sou{" "}
               <strong className="font-semibold text-ink">Roger Santos</strong>,
-              piloto de drones FPV e criador da Roger.FPV, com base em
-              Ariquemes, Rondônia. Faço captações aéreas para casamentos,
-              pré-weddings, rodeios, motocross, kart, eventos esportivos,
-              empresas e produções audiovisuais.
+              piloto de drones e criador da Roger FPV, com base em Ariquemes,
+              Rondônia. Atuo na captação aérea de casamentos, eventos
+              esportivos, empresas e produções audiovisuais.
             </p>
             <p data-reveal>
-              Meu diferencial está na criatividade, precisão e domínio técnico,
-              combinando drones FPV e estabilizados para capturar perspectivas
-              únicas. Cada projeto tem planejamento, equipamento profissional e
-              compromisso com a segurança.
+              Combino criatividade, precisão e domínio técnico em voos FPV e
+              estabilizados. Cada projeto é desenvolvido com planejamento,
+              equipamentos profissionais e compromisso com a qualidade e a
+              segurança.
             </p>
           </RevealGroup>
 
