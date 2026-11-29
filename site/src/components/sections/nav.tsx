@@ -8,8 +8,8 @@ import { Brand } from "@/components/brand";
 import { WhatsAppIcon } from "@/components/icons";
 
 const LINKS = [
-  { href: "#sobre", label: "Sobre" },
   { href: "#portfolio", label: "Portfólio" },
+  { href: "#sobre", label: "Sobre" },
   { href: "#galeria", label: "Galeria" },
   { href: "#contato", label: "Contato" },
 ];

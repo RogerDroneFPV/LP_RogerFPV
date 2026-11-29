@@ -37,8 +37,8 @@ async function Site() {
       <Nav />
       <main>
         <Hero hero={content.hero} portfolio={content.portfolio} />
-        <About photo={content.about.photo} />
         <Portfolio items={content.portfolio} />
+        <About photo={content.about.photo} />
         <Gallery photos={content.gallery} />
         <Clients clients={content.clients} testimonials={content.testimonials} />
         <Contact />
