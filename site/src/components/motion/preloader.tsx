@@ -123,7 +123,11 @@ export function Preloader() {
         <style>{"#preloader{display:none}"}</style>
       </noscript>
       <div aria-hidden className="hud-corners pointer-events-none absolute inset-4 opacity-50 [--s:22px] md:inset-8" />
-      <div aria-hidden className="absolute top-1/2 left-1/2 size-[min(80vw,36rem)] -translate-1/2 rounded-full bg-acid/10 blur-3xl" />
+      {/* brilho em gradiente, sem filter: blur (no Safari do iPhone o blur por baixo da marca animada pinta uma tarja escura) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 size-[min(110vw,48rem)] -translate-1/2 bg-[radial-gradient(closest-side,rgb(198_255_31/0.11),transparent)]"
+      />
 
       <div ref={logo} className="relative">
         <Brand className="pl-type text-[clamp(3.5rem,14vw,7rem)]" />

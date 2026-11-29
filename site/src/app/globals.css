@@ -215,9 +215,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Pré-loading: a marca chega em velocidade pela esquerda e freia.
    A animação só começa quando o Preloader marca .pl-go (fonte já carregada). */
+/* sem will-change e terminando em filter: none: no Safari do iPhone uma camada com filtro "parada"
+   aparecia como uma tarja escura atrás da marca */
 .pl-type {
   opacity: 0;
-  will-change: transform, opacity;
 }
 .pl-go .pl-type {
   animation: pl-type 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -225,8 +226,8 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes pl-type {
   0% { opacity: 0; transform: translateX(-38%) skewX(-22deg) scale(0.96); filter: blur(14px); }
   55% { opacity: 1; filter: blur(0); }
-  78% { transform: translateX(1.5%) skewX(3deg) scale(1); }
-  100% { opacity: 1; transform: none; filter: blur(0); }
+  78% { transform: translateX(1.5%) skewX(3deg) scale(1); filter: none; }
+  100% { opacity: 1; transform: none; filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pl-type { opacity: 1; animation: none !important; }
