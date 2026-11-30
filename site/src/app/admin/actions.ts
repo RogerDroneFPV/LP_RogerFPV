@@ -49,7 +49,7 @@ function isOwnMedia(src: string) {
 }
 
 /**
- * O painel só pode SUBSTITUIR arquivos de itens que já existem no portfólio, na galeria e nos serviços.
+ * O painel só pode SUBSTITUIR arquivos de itens que já existem no portfólio e na galeria.
  * Topo, Sobre, clientes, textos, quantidade e ordem dos itens vêm sempre do conteúdo atual.
  */
 export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; error?: string }> {
@@ -60,7 +60,6 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
   const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
   const sentVideos = byId(sent.portfolio);
   const sentPhotos = byId(sent.gallery);
-  const sentServices = byId(sent.services);
   const clean: SiteContent = {
     ...current,
     portfolio: current.portfolio.map((p) => {
@@ -72,10 +71,6 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
     gallery: current.gallery.map((g) => {
       const n = sentPhotos.get(g.id);
       return n && n.src !== g.src && isOwnMedia(n.src) ? { ...g, src: n.src, wide: n.wide } : g;
-    }),
-    services: current.services.map((s) => {
-      const n = sentServices.get(s.id);
-      return n && n.image !== s.image && isOwnMedia(n.image) ? { ...s, image: n.image } : s;
     }),
   };
   try {

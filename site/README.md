@@ -18,8 +18,8 @@ npm run dev
 | Onde | O quê |
 | --- | --- |
 | `src/app/page.tsx` | Monta a página; lê o conteúdo editável a cada visita |
-| `src/components/sections/` | Topo, Sobre, Serviços, Portfólio, Galeria, Clientes, Contato/Rodapé |
-| `src/components/ui/sticky-scroll-reveal.tsx` | Serviços com scroll (Sticky Scroll Reveal, Aceternity/21st.dev, adaptado) |
+| `src/components/sections/` | Topo, Portfólio, Sobre, Galeria, Clientes, Contato/Rodapé |
+| `src/components/brand.tsx` | Marca em texto "ROGER FPV" (menu, rodapé, carregamento, painel) |
 | `src/lib/content.ts` | Formato do conteúdo editável + conteúdo padrão |
 | `src/lib/storage.ts` | Onde o conteúdo e os uploads ficam (disco local ou S3/R2) |
 | `src/app/admin/` + `src/components/admin/` | Painel (login, uploads, salvar) |
@@ -30,9 +30,8 @@ npm run dev
 
 Endereço: `https://seusite.com.br/<ADMIN_PATH>` — usuário e senha em `ADMIN_USER` / `ADMIN_PASSWORD`.
 
-O Roger pode trocar o vídeo do topo (e a frase), os vídeos do portfólio (título, categoria, ordem, adicionar e
-remover), as fotos da galeria, a foto do Sobre, os clientes (nome ou logo) e os depoimentos. Nada vai ao ar até
-clicar em **Salvar e publicar**.
+O Roger pode substituir os vídeos do portfólio (que também passam no topo) e as fotos da galeria. Nada vai ao ar
+até clicar em **Salvar e publicar**.
 
 - Fotos são redimensionadas para WebP no próprio navegador antes do envio.
 - Vídeos geram a capa automaticamente. Se o navegador não conseguir abrir o arquivo (HEVC/H.265, o padrão de

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { markReady, preload } from "@/lib/preload";
+import { markReady } from "@/lib/preload";
 import { Brand } from "@/components/brand";
 
 /**
@@ -75,7 +75,6 @@ export function Preloader() {
       shown = Math.max(shown, shown + (Math.min(real, cap) - shown) * 0.1);
       if (Math.min(real, cap) >= 1 && shown > 0.975) shown = 1;
 
-      preload.progress = shown;
       // só mexe na página quando o número muda de verdade
       const pct = Math.round(shown * 100);
       if (pct !== lastPct) {
@@ -86,7 +85,6 @@ export function Preloader() {
 
       if (shown === 1 && !finishing) {
         finishing = true;
-        preload.fullAt = performance.now();
         setTimeout(() => {
           markReady();
           try {

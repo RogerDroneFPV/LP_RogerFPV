@@ -10,7 +10,6 @@ export type ReelClip = {
   /** versão leve para celular (opcional) */
   mobileSrc?: string;
   poster?: string;
-  label: string;
 };
 
 const SEGMENT_MS = 7000;

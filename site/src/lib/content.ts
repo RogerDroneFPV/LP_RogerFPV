@@ -1,6 +1,6 @@
 /**
  * Conteúdo editável pelo painel. Tudo que o Roger pode trocar sem mexer no código
- * mora aqui; o resto (textos fixos, serviços, frota) fica nos componentes.
+ * mora aqui; o resto (textos fixos) fica nos componentes.
  */
 
 export type VideoItem = {
@@ -24,24 +24,6 @@ export type Photo = {
   alt: string;
   /** foto deitada (paisagem): o card da galeria fica mais largo */
   wide?: boolean;
-};
-
-/** Foto de um serviço (seção "Um drone certo para cada tipo de cena"). O texto é fixo; só a imagem troca. */
-export type ServiceImage = {
-  id: string;
-  image: string;
-};
-
-/** Nome de cada serviço, na ordem em que aparece no site. */
-export const SERVICE_TITLES: Record<string, string> = {
-  eventos: "Eventos & Shows",
-  casamentos: "Casamentos",
-  esportes: "Esportes",
-  propaganda: "Propaganda",
-  institucional: "Institucional",
-  imoveis: "Imóveis",
-  agro: "Agro",
-  obras: "Obras & Inspeção",
 };
 
 export type Testimonial = {
@@ -73,7 +55,6 @@ export type SiteContent = {
   };
   portfolio: VideoItem[];
   gallery: Photo[];
-  services: ServiceImage[];
   testimonials: Testimonial[];
   clients: Client[];
   updatedAt?: string;
@@ -140,8 +121,6 @@ export const defaultContent: SiteContent = {
     { id: "f8", src: "/media/fotos/roger-ponte.webp", alt: "Roger pilotando sobre a ponte", wide: true },
   ],
 
-  services: Object.keys(SERVICE_TITLES).map((id) => ({ id, image: `/media/servicos/${id}.webp` })),
-
   // Depoimentos chegam depois (o Roger vai mandar pelo Drive) — cadastrar pelo painel.
   testimonials: [],
   clients: [
@@ -155,12 +134,13 @@ export function withDefaults(
   stored: Partial<SiteContent> | null | undefined,
 ): SiteContent {
   if (!stored) return defaultContent;
+  // conteúdo salvo por versões antigas pode ter campos que não existem mais (ex.: "services"): ficam de fora
+  const { services: _old, ...rest } = stored as Partial<SiteContent> & { services?: unknown };
+  void _old;
   return {
     ...defaultContent,
-    ...stored,
+    ...rest,
     hero: { ...defaultContent.hero, ...stored.hero },
     about: { ...defaultContent.about, ...stored.about },
-    // sempre os 8 serviços, na ordem fixa; só a imagem pode vir do conteúdo salvo
-    services: defaultContent.services.map((d) => stored.services?.find((s) => s?.id === d.id && s.image) ?? d),
   };
 }

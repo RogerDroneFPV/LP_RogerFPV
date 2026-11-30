@@ -77,7 +77,6 @@ export function Hero({
         src: hero.videoDesktop ?? hero.video,
         mobileSrc: hero.videoMobile,
         poster: hero.poster,
-        label: "Destaque",
       },
       // eventos vão para o fim, para o topo não parecer só de shows logo de cara
       ...[...portfolio.filter((p) => p.src !== hero.video)]
@@ -90,7 +89,6 @@ export function Hero({
           src: p.hero ?? p.src,
           mobileSrc: p.mobile,
           poster: p.poster,
-          label: `${p.category} · ${p.title}`,
         })),
     ],
     [hero.video, hero.videoDesktop, hero.videoMobile, hero.poster, portfolio],
