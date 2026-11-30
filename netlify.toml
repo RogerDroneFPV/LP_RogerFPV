@@ -7,3 +7,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # O usuário do painel ("roger") aparece no código de forma legítima (nome, Instagram, e-mail).
+  # Ele não é segredo; a senha (ADMIN_PASSWORD) e o AUTH_SECRET continuam sendo verificados.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_USER"
