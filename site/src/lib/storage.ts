@@ -53,6 +53,29 @@ export function resolveUploadPath(key: string) {
   return full;
 }
 
+// ---------------------------------------------------------------- mídia padrão fora da hospedagem
+
+/**
+ * Com MEDIA_URL definido (ex.: o endereço público do bucket R2), os vídeos e fotos padrão (/media/...)
+ * passam a ser servidos de lá em vez da hospedagem. Os vídeos são a maior parte do tráfego do site e o R2
+ * não cobra banda; na Netlify grátis cada GB consome créditos. Vale só para a página pública: o conteúdo
+ * salvo continua com "/media/...", então apagar MEDIA_URL volta tudo para a hospedagem sem quebrar nada.
+ * Os arquivos precisam existir no bucket com o mesmo caminho (scripts/upload-media.mjs envia).
+ */
+export function withMediaHost(c: SiteContent): SiteContent {
+  const base = (process.env.MEDIA_URL ?? "").replace(/\/$/, "");
+  if (!base) return c;
+  const m = <T extends string | undefined>(s: T): T => (s?.startsWith("/media/") ? `${base}${s}` : s) as T;
+  return {
+    ...c,
+    hero: { ...c.hero, video: m(c.hero.video), videoMobile: m(c.hero.videoMobile), videoDesktop: m(c.hero.videoDesktop), poster: m(c.hero.poster) },
+    about: { ...c.about, photo: m(c.about.photo) },
+    portfolio: c.portfolio.map((p) => ({ ...p, src: m(p.src), preview: m(p.preview), mobile: m(p.mobile), hero: m(p.hero), poster: m(p.poster) })),
+    gallery: c.gallery.map((g) => ({ ...g, src: m(g.src) })),
+    clients: c.clients.map((cl) => ({ ...cl, logo: m(cl.logo) })),
+  };
+}
+
 // ---------------------------------------------------------------- s3
 
 let s3: S3Client | null = null;

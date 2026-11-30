@@ -265,7 +265,8 @@ export function FloatingWhatsApp() {
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        "fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full bg-acid text-black shadow-[0_10px_40px_-10px_var(--acid-glow)] ring-1 ring-black/10 transition-[transform,opacity] duration-300 hover:scale-110",
+        // bottom maior que o normal: no plano grátis da Netlify o selo "Powered by Netlify" ocupa o canto de baixo
+        "fixed right-5 bottom-[4.5rem] z-40 flex size-14 items-center justify-center rounded-full bg-acid text-black shadow-[0_10px_40px_-10px_var(--acid-glow)] ring-1 ring-black/10 transition-[transform,opacity] duration-300 hover:scale-110",
         hidden && "pointer-events-none scale-75 opacity-0",
       )}
     >

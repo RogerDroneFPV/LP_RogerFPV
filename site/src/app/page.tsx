@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getContent } from "@/lib/storage";
+import { getContent, withMediaHost } from "@/lib/storage";
 import { Cursor } from "@/components/motion/cursor";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Preloader } from "@/components/motion/preloader";
@@ -27,7 +27,7 @@ export default function Home() {
 /** O conteúdo vem do painel, então é lido a cada visita (troca no admin aparece na hora). */
 async function Site() {
   await connection();
-  const content = await getContent();
+  const content = withMediaHost(await getContent());
 
   return (
     <>
