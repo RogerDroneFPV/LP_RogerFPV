@@ -1,5 +1,9 @@
-# Netlify: o site Next.js fica na pasta site/. A Netlify detecta o Next.js e ativa sozinha
-# o adaptador que roda as partes de servidor (painel, login, formulário, uploads).
+# Netlify: o site Next.js fica na pasta site/. O adaptador @netlify/plugin-nextjs (declarado abaixo)
+# roda as partes de servidor (páginas, painel, login, formulário, uploads). Sem ele a Netlify
+# publica só os arquivos crus da compilação e tudo dá 404.
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
 [build]
   base = "site"
   command = "npm run build"
