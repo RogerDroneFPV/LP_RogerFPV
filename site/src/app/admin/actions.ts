@@ -4,7 +4,7 @@ import { checkCredentials, createSession, destroySession, isAuthenticated } from
 import { clearHits, clientIp, lockedFor, LOGIN_LIMIT, registerHit, wait } from "@/lib/rate-limit";
 import { sanitizeContent } from "@/lib/content-validate";
 import type { SiteContent } from "@/lib/content";
-import { createUploadTarget, getContent, saveContent, type UploadTarget } from "@/lib/storage";
+import { createUploadTarget, getContent, saveContent, sweepUploads, type UploadTarget, usedUploads } from "@/lib/storage";
 import { ACCEPT, buildKey, MAX_MB, MAX_UPLOAD_MB, UPLOAD_KINDS, type UploadKind } from "@/lib/uploads";
 
 /** `user` volta para o formulário: o React limpa os campos depois de cada envio. */
@@ -75,6 +75,8 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
   };
   try {
     await saveContent(clean);
+    // o que deixou de ser usado entra na lixeira (apagado depois de 7 dias)
+    await sweepUploads(clean, usedUploads(current));
     return { ok: true };
   } catch (err) {
     console.error("[admin] falha ao salvar", err);
@@ -95,5 +97,8 @@ export async function requestUpload(
   }
   const limit = Math.min(MAX_MB[kind], MAX_UPLOAD_MB);
   if (size > limit * 1024 * 1024) return { error: `Arquivo maior que ${limit} MB.` };
-  return createUploadTarget(buildKey(kind, filename), contentType);
+  const key = buildKey(kind, filename);
+  // entra na lixeira desde já: se o Roger enviar e não salvar, o arquivo some em 7 dias
+  await sweepUploads(await getContent(), [key]);
+  return createUploadTarget(key, contentType);
 }

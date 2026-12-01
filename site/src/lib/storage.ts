@@ -1,9 +1,10 @@
 import "server-only";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { type SiteContent, withDefaults } from "./content";
+import { KEY_PATTERN } from "./uploads";
 
 /**
  * Dois modos, escolhidos por variável de ambiente:
@@ -191,3 +192,65 @@ export async function createUploadTarget(key: string, contentType: string): Prom
 }
 
 export const storageMode = useS3 ? "s3" : "local";
+
+// ---------------------------------------------------------------- limpeza de arquivos substituídos
+
+/**
+ * Quando o Roger troca uma foto ou vídeo, o arquivo antigo deixa de aparecer no site mas continuaria no
+ * armazenamento. A "lixeira" (_interno/lixeira.json) guarda quando cada arquivo enviado pelo painel deixou
+ * de ser usado; passados 7 dias ele é apagado. Envios que nunca chegaram a ser salvos entram na mesma conta.
+ * Só toca em arquivos enviados pelo painel (videos/, fotos/, logos/), nunca nos originais em /media.
+ */
+const TRASH_FILE = "lixeira.json";
+const TRASH_MS = 7 * 24 * 60 * 60_000;
+
+function uploadKey(src: string | undefined): string | null {
+  if (!src) return null;
+  const base = publicBase();
+  const key = src.startsWith("/uploads/") ? src.slice("/uploads/".length) : base && src.startsWith(`${base}/`) ? src.slice(base.length + 1) : null;
+  return key && KEY_PATTERN.test(key) ? key : null;
+}
+
+/** Arquivos enviados pelo painel que o conteúdo usa hoje. */
+export function usedUploads(c: SiteContent): Set<string> {
+  const srcs = [
+    c.hero.video, c.hero.videoMobile, c.hero.videoDesktop, c.hero.poster,
+    c.about.photo,
+    ...c.portfolio.flatMap((p) => [p.src, p.preview, p.mobile, p.hero, p.poster]),
+    ...c.gallery.map((g) => g.src),
+    ...c.clients.map((cl) => cl.logo),
+  ];
+  return new Set(srcs.map(uploadKey).filter((k): k is string => !!k));
+}
+
+async function deleteUpload(key: string) {
+  if (useS3) await client().send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }));
+  else await unlink(resolveUploadPath(key)).catch((e: NodeJS.ErrnoException) => { if (e.code !== "ENOENT") throw e; });
+}
+
+/**
+ * Coloca na lixeira os `candidates` que o conteúdo não usa, tira dela os que voltaram a ser usados
+ * e apaga de vez os que estão lá há mais de 7 dias. Nunca lança erro: limpeza é melhor esforço.
+ */
+export async function sweepUploads(content: SiteContent, candidates: Iterable<string> = []) {
+  try {
+    const trash = (await readPrivateJson<Record<string, number>>(TRASH_FILE)) ?? {};
+    const used = usedUploads(content);
+    const now = Date.now();
+    for (const k of candidates) if (KEY_PATTERN.test(k) && !used.has(k)) trash[k] ??= now;
+    for (const k of Object.keys(trash)) {
+      if (used.has(k) || !KEY_PATTERN.test(k)) delete trash[k];
+      else if (now - trash[k] > TRASH_MS) {
+        try {
+          await deleteUpload(k);
+          delete trash[k];
+        } catch (err) {
+          console.error("[admin] não consegui apagar arquivo antigo", k, err);
+        }
+      }
+    }
+    await writePrivateJson(TRASH_FILE, trash);
+  } catch (err) {
+    console.error("[admin] falha na limpeza de arquivos", err);
+  }
+}
