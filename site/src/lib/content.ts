@@ -11,10 +11,6 @@ export type VideoItem = {
   src: string;
   /** Loop curto e leve que toca no hover do card (opcional — cai no `src`) */
   preview?: string;
-  /** Trecho de 8s em 960px usado no topo no celular (opcional, cai no `src`) */
-  mobile?: string;
-  /** Trecho de 8s leve usado no topo no computador (opcional, cai no `src`) */
-  hero?: string;
   poster?: string;
 };
 
@@ -69,8 +65,6 @@ export type SiteContent = {
 const v = (name: string) => ({
   src: `/media/videos/${name}.mp4`,
   preview: `/media/videos/${name}-preview.mp4`,
-  mobile: `/media/videos/${name}-mobile.mp4`,
-  hero: `/media/videos/${name}-hero.mp4`,
   poster: `/media/videos/${name}.webp`,
 });
 

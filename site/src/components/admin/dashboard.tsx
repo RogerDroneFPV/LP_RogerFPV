@@ -82,7 +82,7 @@ export function Dashboard({ initial }: { initial: SiteContent }) {
       portfolio: c.portfolio.map((p, j) => (j === i ? { ...p, ...patch } : p)),
     }));
   const replaceVideo = (i: number, src: string, poster?: string) =>
-    setVideo(i, { src, poster, preview: undefined, mobile: undefined, hero: undefined });
+    setVideo(i, { src, poster, preview: undefined });
   const replacePhoto = (i: number, src: string) => {
     setContent((c) => ({
       ...c,

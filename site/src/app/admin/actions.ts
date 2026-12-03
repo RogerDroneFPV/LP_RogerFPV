@@ -83,7 +83,7 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
       const texts = { title: n.title || p.title, category: n.category || p.category };
       if (n.src === p.src || !isOwnMedia(n.src)) return { ...p, ...texts };
       // vídeo novo: o preview curto antigo não vale mais, o card usa o próprio vídeo
-      return { ...p, ...texts, src: n.src, poster: poster(n.poster), preview: undefined, mobile: undefined, hero: undefined };
+      return { ...p, ...texts, src: n.src, poster: poster(n.poster), preview: undefined };
     }),
     gallery: current.gallery.map((g) => {
       const n = sentPhotos.get(g.id);

@@ -71,7 +71,7 @@ export function withMediaHost(c: SiteContent): SiteContent {
     ...c,
     hero: { ...c.hero, clips: c.hero.clips.map((h) => ({ ...h, src: m(h.src), mobile: m(h.mobile), poster: m(h.poster) })) },
     about: { ...c.about, photo: m(c.about.photo) },
-    portfolio: c.portfolio.map((p) => ({ ...p, src: m(p.src), preview: m(p.preview), mobile: m(p.mobile), hero: m(p.hero), poster: m(p.poster) })),
+    portfolio: c.portfolio.map((p) => ({ ...p, src: m(p.src), preview: m(p.preview), poster: m(p.poster) })),
     gallery: c.gallery.map((g) => ({ ...g, src: m(g.src) })),
     clients: c.clients.map((cl) => ({ ...cl, logo: m(cl.logo) })),
   };
@@ -216,7 +216,7 @@ export function usedUploads(c: SiteContent): Set<string> {
   const srcs = [
     ...c.hero.clips.flatMap((h) => [h.src, h.mobile, h.poster]),
     c.about.photo,
-    ...c.portfolio.flatMap((p) => [p.src, p.preview, p.mobile, p.hero, p.poster]),
+    ...c.portfolio.flatMap((p) => [p.src, p.preview, p.poster]),
     ...c.gallery.map((g) => g.src),
     ...c.clients.map((cl) => cl.logo),
   ];

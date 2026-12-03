@@ -137,6 +137,15 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Container largo: aproveita o desktop, margens pequenas */
 /* Conteúdo com no máximo 1368px de largura útil (mais respiro nas laterais em telas grandes) */
+/* margem lateral pequena e sem largura máxima: o topo usa a tela inteira, como em sites de vídeo */
+@utility hero-x {
+  width: 100%;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) { padding-inline: 2rem; }
+  @media (width >= 64rem) { padding-inline: 3rem; }
+  @media (width >= 96rem) { padding-inline: 4rem; }
+}
+
 @utility container-x {
   width: 100%;
   max-width: calc(1368px + 8rem);

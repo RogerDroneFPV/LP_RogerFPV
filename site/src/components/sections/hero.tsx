@@ -125,11 +125,11 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
       <Osd />
 
       {/* título, texto de apoio e botões: canto inferior esquerdo */}
-      <div className="hero-content container-x absolute inset-x-0 bottom-0 z-20 pb-28 md:pb-16">
+      <div className="hero-content hero-x absolute inset-x-0 bottom-0 z-20 pb-28 md:pb-16">
         <div
           aria-hidden={watching}
           className={cn(
-            "max-w-[64rem] transition-[opacity,transform] duration-700 ease-out",
+            "transition-[opacity,transform] duration-700 ease-out",
             watching && "pointer-events-none translate-y-8 opacity-0",
           )}
         >
@@ -139,13 +139,15 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
             delay={0.6}
             className="font-display text-[clamp(2.4rem,5.2vw,5.75rem)] leading-[1.05] font-extrabold tracking-[-0.01em]"
           >
-            {/* no celular a linha não cabe, então lá o texto quebra sozinho */}
+            {/* no computador são sempre 2 linhas; no celular a linha não cabe, então lá o texto quebra sozinho */}
             {headLines.map((l, i) => (
-              <span key={i}>
+              <span key={i} className="lg:whitespace-nowrap">
                 {l} <br className="hidden lg:block" />
               </span>
             ))}
-            {lastLine.join(" ")} <span className="text-acid">{headLast}</span>
+            <span className="lg:whitespace-nowrap">
+              {lastLine.join(" ")} <span className="text-acid">{headLast}</span>
+            </span>
           </RevealText>
           <p data-hero-fade className="mt-6 max-w-xl text-base text-ink-soft md:mt-7 md:text-lg">
             {hero.subheadline}
@@ -177,7 +179,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
       </div>
 
       {/* texto do vídeo atual em cima do botão de play/pause: canto inferior direito */}
-      <div className="hero-content container-x pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end pb-7 md:pb-16">
+      <div className="hero-content hero-x pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end pb-7 md:pb-16">
         <div data-hero-fade className="pointer-events-auto flex flex-col items-end gap-5">
           {label && (
             <div

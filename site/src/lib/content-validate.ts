@@ -44,8 +44,6 @@ export function sanitizeContent(input: unknown): SiteContent | null {
       category: str(p.category, 40),
       src: url(p.src),
       preview: optUrl(p.preview),
-      mobile: optUrl(p.mobile),
-      hero: optUrl(p.hero),
       poster: optUrl(p.poster),
     })),
     gallery: arr(c.gallery, 40).map((p, i) => ({ id: id(p.id, i), src: url(p.src), alt: str(p.alt, 160), wide: p.wide === true || undefined })),
