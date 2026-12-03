@@ -69,7 +69,7 @@ export function withMediaHost(c: SiteContent): SiteContent {
   const m = <T extends string | undefined>(s: T): T => (s?.startsWith("/media/") ? `${base}${s}` : s) as T;
   return {
     ...c,
-    hero: { ...c.hero, video: m(c.hero.video), videoMobile: m(c.hero.videoMobile), videoDesktop: m(c.hero.videoDesktop), poster: m(c.hero.poster) },
+    hero: { ...c.hero, clips: c.hero.clips.map((h) => ({ ...h, src: m(h.src), mobile: m(h.mobile), poster: m(h.poster) })) },
     about: { ...c.about, photo: m(c.about.photo) },
     portfolio: c.portfolio.map((p) => ({ ...p, src: m(p.src), preview: m(p.preview), mobile: m(p.mobile), hero: m(p.hero), poster: m(p.poster) })),
     gallery: c.gallery.map((g) => ({ ...g, src: m(g.src) })),
@@ -214,7 +214,7 @@ function uploadKey(src: string | undefined): string | null {
 /** Arquivos enviados pelo painel que o conteúdo usa hoje. */
 export function usedUploads(c: SiteContent): Set<string> {
   const srcs = [
-    c.hero.video, c.hero.videoMobile, c.hero.videoDesktop, c.hero.poster,
+    ...c.hero.clips.flatMap((h) => [h.src, h.mobile, h.poster]),
     c.about.photo,
     ...c.portfolio.flatMap((p) => [p.src, p.preview, p.mobile, p.hero, p.poster]),
     ...c.gallery.map((g) => g.src),

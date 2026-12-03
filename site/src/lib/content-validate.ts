@@ -27,12 +27,15 @@ export function sanitizeContent(input: unknown): SiteContent | null {
 
   const out: SiteContent = {
     hero: {
-      video: url(hero.video),
-      videoMobile: optUrl(hero.videoMobile),
-      videoDesktop: optUrl(hero.videoDesktop),
-      poster: optUrl(hero.poster),
       headline: str(hero.headline, 120),
       subheadline: str(hero.subheadline, 300),
+      clips: arr(hero.clips, 12).map((h, i) => ({
+        id: id(h.id, i),
+        label: str(h.label, 40),
+        src: url(h.src),
+        mobile: optUrl(h.mobile),
+        poster: optUrl(h.poster),
+      })),
     },
     about: { photo: url(about.photo) },
     portfolio: arr(c.portfolio, 24).map((p, i) => ({
@@ -55,7 +58,9 @@ export function sanitizeContent(input: unknown): SiteContent | null {
     clients: arr(c.clients, 30).map((cl, i) => ({ id: id(cl.id, i), name: str(cl.name, 60), logo: optUrl(cl.logo) })),
   };
 
-  if (!out.hero.video || !out.hero.headline || !out.about.photo) return null;
+  // textos vazios não invalidam: quem salva (actions.ts) mantém o texto atual no lugar
+  if (!out.about.photo) return null;
+  out.hero.clips = out.hero.clips.filter((h) => h.src);
   out.portfolio = out.portfolio.filter((p) => p.src);
   out.gallery = out.gallery.filter((p) => p.src);
   out.testimonials = out.testimonials.filter((t) => t.name && t.quote);

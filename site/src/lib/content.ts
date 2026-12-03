@@ -39,16 +39,22 @@ export type Client = {
   logo?: string;
 };
 
+/** Um dos vídeos que se alternam no topo, com o texto que aparece sobre ele. */
+export type HeroClip = {
+  id: string;
+  /** texto curto que aparece no canto do vídeo (ex.: "Casamentos") */
+  label: string;
+  src: string;
+  /** versão leve para celular (opcional, cai no `src`) */
+  mobile?: string;
+  poster?: string;
+};
+
 export type SiteContent = {
   hero: {
-    video: string;
-    /** Versão mais leve para celular (opcional — cai no `video`) */
-    videoMobile?: string;
-    /** Trecho de 8s leve para o topo no computador (opcional, cai no `video`) */
-    videoDesktop?: string;
-    poster?: string;
     headline: string;
     subheadline: string;
+    clips: HeroClip[];
   };
   about: {
     photo: string;
@@ -68,15 +74,30 @@ const v = (name: string) => ({
   poster: `/media/videos/${name}.webp`,
 });
 
+/** Trecho leve de 8s de cada vídeo (o topo só mostra alguns segundos de cada um). */
+const clip = (id: string, label: string, name: string): HeroClip => ({
+  id,
+  label,
+  src: `/media/videos/${name}-hero.mp4`,
+  mobile: `/media/videos/${name}-mobile.mp4`,
+  poster: `/media/videos/${name}.webp`,
+});
+
 export const defaultContent: SiteContent = {
   hero: {
-    video: "/media/videos/hero.mp4",
-    videoMobile: "/media/videos/hero-mobile.mp4",
-    videoDesktop: "/media/videos/hero-hero.mp4",
-    poster: "/media/videos/hero.webp",
     headline: "Imagens aéreas que fazem seu projeto decolar.",
     subheadline:
       "Drones FPV e estabilizados para eventos, casamentos, esportes e marcas. Base em Ariquemes (RO), voando por todo o Brasil.",
+    // shows vão para o fim, para o topo não parecer só de eventos logo de cara
+    clips: [
+      clip("h1", "Voo FPV", "hero"),
+      clip("h2", "Casamentos", "casamento"),
+      clip("h3", "Pré-wedding", "pre-wedding"),
+      clip("h4", "Cachoeiras e cânions", "cachoeira"),
+      clip("h5", "Festas", "festa"),
+      clip("h6", "Turismo", "paisagem"),
+      clip("h7", "Shows ao vivo", "shows"),
+    ],
   },
   about: {
     photo: "/media/fotos/roger-sobre.webp",
@@ -140,7 +161,12 @@ export function withDefaults(
   return {
     ...defaultContent,
     ...rest,
-    hero: { ...defaultContent.hero, ...stored.hero },
+    // campos antigos do topo (video, poster...) ficam de fora; sem clipes salvos, usa os padrão
+    hero: {
+      headline: stored.hero?.headline || defaultContent.hero.headline,
+      subheadline: stored.hero?.subheadline || defaultContent.hero.subheadline,
+      clips: stored.hero?.clips?.length ? stored.hero.clips : defaultContent.hero.clips,
+    },
     about: { ...defaultContent.about, ...stored.about },
   };
 }

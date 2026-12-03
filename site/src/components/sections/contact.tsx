@@ -239,11 +239,11 @@ export function Footer() {
 }
 
 export function FloatingWhatsApp() {
-  // some enquanto o Contato ou o rodapé estão na tela: ali já existem botões de WhatsApp
-  // e ele ficaria por cima do formulário
-  const [hidden, setHidden] = useState(false);
+  // some enquanto o topo, o Contato ou o rodapé estão na tela: no topo ficaria em cima do botão de play
+  // e ali já existe o botão de orçamento; no Contato e no rodapé ficaria por cima do formulário
+  const [hidden, setHidden] = useState(true);
   useEffect(() => {
-    const targets = [document.getElementById("contato"), document.querySelector("footer")].filter((el): el is HTMLElement => !!el);
+    const targets = [document.getElementById("hero"), document.getElementById("contato"), document.querySelector("footer")].filter((el): el is HTMLElement => !!el);
     const seen = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => {

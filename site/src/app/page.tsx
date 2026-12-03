@@ -36,7 +36,7 @@ async function Site() {
       <div className="grain" aria-hidden />
       <Nav />
       <main>
-        <Hero hero={content.hero} portfolio={content.portfolio} />
+        <Hero hero={content.hero} />
         <Portfolio items={content.portfolio} />
         <About photo={content.about.photo} />
         <Gallery photos={content.gallery} />

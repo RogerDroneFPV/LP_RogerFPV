@@ -12,17 +12,41 @@ export type ReelClip = {
   poster?: string;
 };
 
-const SEGMENT_MS = 7000;
+export const SEGMENT_MS = 7000;
 
 /**
  * Vídeo de fundo do topo alternando entre vários clipes. Usa duas camadas: enquanto uma toca,
- * a outra já carrega o próximo, e a troca é um cross-fade. Pausa quando o topo sai da tela.
+ * a outra já carrega o próximo, e a troca é um cross-fade. Pausa quando o topo sai da tela
+ * ou quando o visitante aperta pause (`paused`), e continua de onde parou.
  */
-export function HeroReel({ clips }: { clips: ReelClip[] }) {
+export function HeroReel({
+  clips,
+  paused = false,
+  onIndexChange,
+}: {
+  clips: ReelClip[];
+  paused?: boolean;
+  onIndexChange?: (index: number) => void;
+}) {
   const layers = [useRef<HTMLVideoElement>(null), useRef<HTMLVideoElement>(null)];
   const [front, setFront] = useState(0);
   const [index, setIndex] = useState(0);
-  const state = useRef({ index: 0, front: 0, visible: true, started: false, timer: 0 as unknown as ReturnType<typeof setTimeout> });
+  const state = useRef({
+    index: 0,
+    front: 0,
+    visible: true,
+    started: false,
+    paused: false,
+    multi: false,
+    segStart: 0,
+    remaining: SEGMENT_MS,
+    timer: 0 as unknown as ReturnType<typeof setTimeout>,
+    schedule: (() => {}) as (ms: number) => void,
+  });
+  const onIndex = useRef(onIndexChange);
+  useEffect(() => {
+    onIndex.current = onIndexChange;
+  });
 
   useEffect(() => {
     if (!clips.length) return;
@@ -46,18 +70,21 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
     };
 
     load(a, 0);
-    a.play().catch(() => {});
+    if (!s.paused) a.play().catch(() => {});
     const single = clips.length < 2 || prefersReducedMotion();
     a.loop = single;
+    s.multi = !single;
     if (single) return;
 
-    const schedule = () => {
+    s.schedule = (ms: number) => {
       clearTimeout(s.timer);
-      s.timer = setTimeout(next, SEGMENT_MS);
+      s.segStart = performance.now();
+      s.remaining = ms;
+      s.timer = setTimeout(next, ms);
     };
 
     function next() {
-      if (!s.visible) return;
+      if (!s.visible || s.paused) return;
       const incoming = vids[1 - s.front];
       const outgoing = vids[s.front];
       incoming.currentTime = 0;
@@ -66,12 +93,13 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
       s.index = (s.index + 1) % clips.length;
       setFront(s.front);
       setIndex(s.index);
+      onIndex.current?.(s.index);
       // depois do fade, a camada que saiu pausa e já carrega o clipe seguinte
       setTimeout(() => {
         outgoing.pause();
         load(outgoing, s.index + 1);
       }, 1300);
-      schedule();
+      s.schedule(SEGMENT_MS);
     }
 
     // clipe curto que acaba antes dos 7s: troca na hora
@@ -84,10 +112,10 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
     const io = new IntersectionObserver(([entry]) => {
       s.visible = entry.isIntersecting;
       const cur = vids[s.front];
-      if (s.visible) {
+      if (s.visible && !s.paused) {
         cur.play().catch(() => {});
-        if (s.started) schedule();
-      } else {
+        if (s.started) s.schedule(SEGMENT_MS);
+      } else if (!s.visible) {
         cur.pause();
         clearTimeout(s.timer);
       }
@@ -97,7 +125,7 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
     whenReady(() => {
       s.started = true;
       load(b, 1);
-      schedule();
+      if (!s.paused) s.schedule(SEGMENT_MS);
     });
 
     return () => {
@@ -108,6 +136,23 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clips]);
+
+  // pause / play do visitante: congela o vídeo e o tempo do clipe, e retoma de onde parou
+  useEffect(() => {
+    const s = state.current;
+    if (s.paused === paused) return;
+    s.paused = paused;
+    const cur = layers[s.front].current;
+    if (paused) {
+      cur?.pause();
+      clearTimeout(s.timer);
+      s.remaining = Math.max(500, s.remaining - (performance.now() - s.segStart));
+    } else {
+      cur?.play().catch(() => {});
+      if (s.multi && s.started && s.visible) s.schedule(s.remaining);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused]);
 
   return (
     <>
@@ -126,20 +171,14 @@ export function HeroReel({ clips }: { clips: ReelClip[] }) {
         />
       ))}
 
+      {/* tempo do clipe atual: linha fina no rodapé do topo */}
       {clips.length > 1 && (
-        <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col items-center md:inset-x-9 lg:inset-x-0 lg:bottom-20">
-          <div className="flex gap-1.5">
-            {clips.map((c, i) => (
-              <span key={c.src + i} className="h-0.5 w-6 overflow-hidden rounded-full bg-white/20">
-                <span
-                  className={cn(
-                    "block h-full bg-acid",
-                    i === index ? "animate-[reel_7s_linear_forwards]" : i < index ? "w-full" : "w-0",
-                  )}
-                />
-              </span>
-            ))}
-          </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-white/10">
+          <span
+            key={index}
+            className="block h-full bg-acid animate-[reel_7s_linear_forwards]"
+            style={{ animationPlayState: paused ? "paused" : "running" }}
+          />
         </div>
       )}
     </>

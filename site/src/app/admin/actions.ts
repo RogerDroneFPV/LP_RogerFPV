@@ -49,8 +49,9 @@ function isOwnMedia(src: string) {
 }
 
 /**
- * O painel só pode SUBSTITUIR arquivos de itens que já existem no portfólio e na galeria.
- * Topo, Sobre, clientes, textos, quantidade e ordem dos itens vêm sempre do conteúdo atual.
+ * O painel pode trocar os vídeos e textos do topo, os vídeos e textos do portfólio e as fotos da galeria,
+ * sempre em itens que já existem. Sobre, clientes, quantidade e ordem dos itens vêm do conteúdo atual.
+ * Texto deixado em branco mantém o texto atual.
  */
 export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; error?: string }> {
   if (!(await isAuthenticated())) return { ok: false, error: "Sessão expirada. Entre de novo." };
@@ -58,15 +59,31 @@ export async function saveSiteContent(content: unknown): Promise<{ ok: boolean; 
   if (!sent) return { ok: false, error: "Conteúdo inválido. Recarregue a página e tente de novo." };
   const current = await getContent();
   const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
+  const sentClips = byId(sent.hero.clips);
   const sentVideos = byId(sent.portfolio);
   const sentPhotos = byId(sent.gallery);
+  const poster = (p?: string) => (p && isOwnMedia(p) ? p : undefined);
   const clean: SiteContent = {
     ...current,
+    hero: {
+      headline: sent.hero.headline || current.hero.headline,
+      subheadline: sent.hero.subheadline || current.hero.subheadline,
+      clips: current.hero.clips.map((h) => {
+        const n = sentClips.get(h.id);
+        if (!n) return h;
+        const label = n.label || h.label;
+        if (n.src === h.src || !isOwnMedia(n.src)) return { ...h, label };
+        // vídeo novo: a versão leve de celular antiga não vale mais
+        return { ...h, label, src: n.src, poster: poster(n.poster), mobile: undefined };
+      }),
+    },
     portfolio: current.portfolio.map((p) => {
       const n = sentVideos.get(p.id);
-      if (!n || n.src === p.src || !isOwnMedia(n.src)) return p;
+      if (!n) return p;
+      const texts = { title: n.title || p.title, category: n.category || p.category };
+      if (n.src === p.src || !isOwnMedia(n.src)) return { ...p, ...texts };
       // vídeo novo: o preview curto antigo não vale mais, o card usa o próprio vídeo
-      return { ...p, src: n.src, poster: n.poster && isOwnMedia(n.poster) ? n.poster : undefined, preview: undefined, mobile: undefined, hero: undefined };
+      return { ...p, ...texts, src: n.src, poster: poster(n.poster), preview: undefined, mobile: undefined, hero: undefined };
     }),
     gallery: current.gallery.map((g) => {
       const n = sentPhotos.get(g.id);
