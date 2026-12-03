@@ -33,7 +33,6 @@ async function Site() {
     <>
       <SmoothScroll />
       <Cursor />
-      <div className="grain" aria-hidden />
       <Nav />
       <main>
         <Hero hero={content.hero} />

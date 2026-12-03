@@ -68,12 +68,12 @@ const v = (name: string) => ({
   poster: `/media/videos/${name}.webp`,
 });
 
-/** Trecho leve de 8s de cada vídeo (o topo só mostra alguns segundos de cada um). */
+/** Trecho de 8s de cada vídeo: 16:9 em 1920px no computador e vertical 1080x1920 no celular. */
 const clip = (id: string, label: string, name: string): HeroClip => ({
   id,
   label,
-  src: `/media/videos/${name}-hero.mp4`,
-  mobile: `/media/videos/${name}-mobile.mp4`,
+  src: `/media/videos/${name}-topo.mp4`,
+  mobile: `/media/videos/${name}-topo-m.mp4`,
   poster: `/media/videos/${name}.webp`,
 });
 
