@@ -1,5 +1,6 @@
 import "server-only";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -28,7 +29,12 @@ const useS3 = Boolean(process.env.S3_BUCKET);
 
 // ---------------------------------------------------------------- local
 
-export const STORAGE_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "./storage");
+// "~/pasta" aponta para a pasta pessoal da conta no servidor. Na Hostinger a pasta do app é
+// refeita a cada atualização; a pessoal não, então as fotos e vídeos do painel ficam lá (STORAGE_DIR=~/roger-storage).
+const rawStorageDir = process.env.STORAGE_DIR ?? "./storage";
+export const STORAGE_DIR = path.resolve(
+  /*turbopackIgnore: true*/ rawStorageDir.startsWith("~/") ? path.join(homedir(), rawStorageDir.slice(2)) : rawStorageDir,
+);
 export const UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
 
 async function readLocal(): Promise<Partial<SiteContent> | null> {
