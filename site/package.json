@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:hostinger": "NEXT_BUILD_CPUS=1 next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",
+    "@tailwindcss/postcss": "^4.3.4",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",

@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   // não anuncia a tecnologia do servidor
   poweredByHeader: false,
   partialPrefetching: true,
+  // Hospedagem compartilhada (Hostinger) limita quantos processos rodam ao mesmo tempo:
+  // lá o build usa poucos workers (NEXT_BUILD_CPUS, definido em `npm run build:hostinger`).
+  experimental: {
+    cpus: Number(process.env.NEXT_BUILD_CPUS) || undefined,
+  },
   turbopack: {
     root: __dirname,
     rules: {
